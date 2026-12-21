@@ -185,7 +185,9 @@ En el panel: pon `PETICIONES_ACTIVAS = true` y muestra el estado real («esperan
 
 **Hecho cuando:** descartar desde el móvil → en el siguiente ciclo la carpeta está en `archivo/descartados/`, ningún agente la toca y el panel dice «hecho».
 
-### T3.2 · Avisos — ⚠️ DECISIÓN DE JORDI: canal (Telegram o correo)
+### T3.2 · Avisos por correo (Resend)
+**Decidido 21-12-2026:** canal **correo**, con Resend, al correo propietario (`ALLOWED_EMAIL`). El sync llama a la API HTTP de Resend con `RESEND_API_KEY` y `RESEND_FROM` (remitente de un dominio verificado en Resend).
+
 Los envía el propio sync, sin crear otra tarea programada. Casos:
 - **Preguntas nuevas:** un aviso por vídeo cuando aparecen preguntas pendientes nuevas. Texto: «GE_0XX · 3 preguntas» + enlace `https://panel-jordi.vercel.app/videos/GE_0XX#preguntas`.
 - **Montaje listo:** cuando `por_revisar` pasa de false a true. Enlace a la ficha.
