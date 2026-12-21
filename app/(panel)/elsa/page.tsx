@@ -14,13 +14,25 @@ import { listarPublicaciones } from "@/lib/datos/publicaciones";
 import { listarProyectos } from "@/lib/datos/videos";
 import { estadoPeticion, faseVideo, textoMotivo } from "@/lib/estados";
 import { PETICIONES_ACTIVAS } from "@/lib/funciones";
-import { agruparPor, dia, diaCercano, fecha, hoyLargo, plural } from "@/lib/formato";
+import { dia, diaCercano, fecha, hoyLargo, plural } from "@/lib/formato";
 import { encargosAbiertos } from "@/lib/datos/encargos";
 import { NOMBRE_RED, paraPublicar } from "@/lib/publicaciones";
-import { embudo, etapaDe, ETAPAS, pasoActual, pasosDe, teToca, TONO_PASO, type Etapa } from "@/lib/pasos";
+import { embudo, etapaDe, ETAPAS, pasoActual, pasosDe, teToca, TONO_PASO, type Etapa, type Paso } from "@/lib/pasos";
 
-// Portada: arriba, el embudo (cuántos vídeos hay en cada etapa) y qué hace el Editor. Después, solo lo que te toca,
-// con una tarjeta y un botón por vídeo; el resto va en una lista corta («En marcha»).
+// Orden de «Me toca» (T4.1). Un vídeo va al primer grupo que encaja; dentro de cada grupo, por fecha de trabajo.
+const tuyo = (pasos: Paso[], ...claves: string[]) => pasos.some((x) => x.estado === "tuyo" && claves.includes(x.clave));
+function grupoMio(pasos: Paso[], fechaTrabajo: string | null) {
+  const cuando = diaCercano(fechaTrabajo);
+  if (tuyo(pasos, "grabar") && (cuando === "Hoy" || cuando === "Mañana")) return `Grabar ${cuando.toLowerCase()}`;
+  if (tuyo(pasos, "preguntas")) return "Preguntas";
+  if (tuyo(pasos, "revisar")) return "Revisar montaje";
+  return "Resto";
+}
+const ORDEN_MIO = ["Grabar hoy", "Grabar mañana", "Preguntas", "Revisar montaje", "Resto"];
+
+// Portada: arriba, el embudo (cuántos vídeos hay en cada etapa) y qué hace el Editor. Después, solo lo que te toca
+// («Me toca», por defecto), con una tarjeta y un botón por vídeo, en este orden: grabar hoy o mañana → preguntas →
+// revisar montaje → resto. «Ver todo» (?ver=todo) añade «En marcha», «Para publicar», los hechos y los descartados.
 // Tocar una etapa del embudo deja solo sus vídeos. Después, «Para publicar» (lo programado y lo aprobado sin fecha).
 // La vista de cada etapa sale ya hecha del servidor y el embudo cambia entre ellas en el navegador, al instante.
 // Al final, plegados, los hechos y los descartados.
@@ -48,7 +60,8 @@ export default async function Proyectos({ searchParams }: PageProps<"/elsa">) {
   const abiertos = vivos.filter(({ p }) => faseVideo(p.estado) !== "hecho");
   const mios = abiertos.filter(({ pasos }) => teToca(pasos));
   const hechos = vivos.filter(({ p }) => faseVideo(p.estado) === "hecho").reverse();
-  const soloMios = ver === "mios";
+  const soloMios = ver !== "todo";
+  const gruposMios = ORDEN_MIO.map((etiqueta) => ({ etiqueta, items: mios.filter(({ p, pasos }) => grupoMio(pasos, p.fecha_trabajo) === etiqueta) })).filter((g) => g.items.length);
   const enMarcha = abiertos.filter(({ pasos }) => !teToca(pasos));
   const porPublicar = paraPublicar(vivos.map(({ p }) => p), publicaciones);
   // Un vídeo aprobado ya cuenta como hecho, así que la etapa «Publicar» del embudo se quedaba siempre en 0:
@@ -57,6 +70,8 @@ export default async function Proyectos({ searchParams }: PageProps<"/elsa">) {
   const tramos = embudo(abiertos).map((t) =>
     t.id === "publicar" ? { ...t, cuantos: new Set([...idsPorPublicar, ...abiertos.filter(({ pasos }) => etapaDe(pasos) === "publicar").map(({ p }) => p.id)]).size } : t,
   );
+  const hayMas = !!(enMarcha.length || porPublicar.length || hechos.length || descartados.length);
+  const cambiarVista = soloMios ? (hayMas ? { href: "/elsa?ver=todo", texto: "Ver todo" } : undefined) : { href: "/elsa", texto: "Solo lo mío" };
   const listaPorPublicar = !!porPublicar.length && (
     <Lista>
       {porPublicar.map((x) => (
@@ -172,18 +187,25 @@ export default async function Proyectos({ searchParams }: PageProps<"/elsa">) {
 
             {!!abiertos.length &&
               (mios.length ? (
-                <Seccion titulo="Te toca" cuenta={mios.length}>
-                  {agruparPor(mios, ({ p }) => diaCercano(p.fecha_trabajo)).map((g) => (
+                <Seccion titulo="Me toca" cuenta={mios.length} extra={cambiarVista}>
+                  {gruposMios.map((g) => (
                     <section key={g.etiqueta} style={{ display: "contents" }}>
-                      <Rotulo acento={g.etiqueta === "Hoy" || g.etiqueta === "Mañana"}>{g.etiqueta}</Rotulo>
+                      <Rotulo acento={g.etiqueta.startsWith("Grabar")}>{g.etiqueta}</Rotulo>
                       {g.items.map(({ p, pasos }) => (
-                        <TarjetaProyecto key={p.id} p={p} pasos={pasos} conFecha={false} breve />
+                        <TarjetaProyecto key={p.id} p={p} pasos={pasos} conFecha={!g.etiqueta.startsWith("Grabar")} breve />
                       ))}
                     </section>
                   ))}
                 </Seccion>
               ) : (
-                <Vacio titulo="Nada que hacer ahora mismo" texto="El resto lo llevan Antonio y los bots." />
+                <>
+                  <Vacio titulo="Nada que hacer ahora mismo" texto="El resto lo llevan Antonio y los bots." />
+                  {cambiarVista && (
+                    <BotonEnlace href={cambiarVista.href} variante="secundario" compacto>
+                      {cambiarVista.texto}
+                    </BotonEnlace>
+                  )}
+                </>
               ))}
 
             {!soloMios && !!enMarcha.length && (

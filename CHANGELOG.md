@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## ELSA abre con «Me toca» (2026-12-21)
+- **T4.1** · La portada de ELSA (`/elsa`) enseña por defecto solo «Me toca», ordenado así: grabar hoy, grabar mañana, preguntas, revisar montaje y el resto. «Ver todo» (`?ver=todo`) añade «En marcha», «Para publicar», los hechos y los descartados; «Solo lo mío» vuelve. El embudo sigue igual.
+
 ## Antonio crea el GE sobre la carpeta de Drive que ya existe (2026-11-18)
 - **`POST /api/bots/videos`** (solo con la clave de Antonio): crea el GE de un material que Jordi subió sin guion a `contenido para claude/Nuevos/<carpeta>`, sin crear otra carpeta. La carpeta queda como la de los brutos del vídeo. Una carpeta, un vídeo: repetir la llamada da `409` con el GE que ya tiene. Filtro de datos de cliente (`422`) y se apunta en Actividad.
 - El estado `material_listo` sale como «Material listo» y la ficha no pide «Ya he subido todo»: enseña «Material en Drive» con el enlace a la carpeta.
