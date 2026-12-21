@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## ELSA abre con «Me toca» (2026-12-21)
+- **T4.1** · La portada de ELSA (`/elsa`) enseña por defecto solo «Me toca», ordenado así: grabar hoy, grabar mañana, preguntas, revisar montaje y el resto. «Ver todo» (`?ver=todo`) añade «En marcha», «Para publicar», los hechos y los descartados; «Solo lo mío» vuelve. El embudo sigue igual.
+
 ## Lo tachado en «Tus cosas de hoy» ya no se pierde (2026-11-23)
 - Lo que Jordi tacha a mano se guarda por **clave**: el enlace si lo hay; si no, el título normalizado. Un resumen nuevo del mismo día (7:30, 15:30) ya no lo deshace aunque cambie el texto.
 - Si en los 14 días siguientes vuelve una cosa con la misma clave, sale ya hecha («Tachado el …», `como: "a mano"`, `hecha_el`). Se puede destachar en el panel: destachar manda también sobre lo tachado otros días.
