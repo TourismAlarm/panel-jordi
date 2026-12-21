@@ -185,7 +185,9 @@ En el panel: pon `PETICIONES_ACTIVAS = true` y muestra el estado real («esperan
 
 **Hecho cuando:** descartar desde el móvil → en el siguiente ciclo la carpeta está en `archivo/descartados/`, ningún agente la toca y el panel dice «hecho».
 
-### T3.2 · Avisos — ⚠️ DECISIÓN DE JORDI: canal (Telegram o correo)
+### T3.2 · Avisos por correo (Resend)
+**Decidido 21-12-2026:** canal **correo**, con Resend, al correo propietario (`ALLOWED_EMAIL`). El sync llama a la API HTTP de Resend con `RESEND_API_KEY` y `RESEND_FROM` (remitente de un dominio verificado en Resend).
+
 Los envía el propio sync, sin crear otra tarea programada. Casos:
 - **Preguntas nuevas:** un aviso por vídeo cuando aparecen preguntas pendientes nuevas. Texto: «GE_0XX · 3 preguntas» + enlace `https://panel-jordi.vercel.app/videos/GE_0XX#preguntas`.
 - **Montaje listo:** cuando `por_revisar` pasa de false a true. Enlace a la ficha.
@@ -227,7 +229,7 @@ Modo sin conexión · dos columnas en escritorio · historial completo de versio
 
 (Claude Code apunta aquí lo que vea fuera de alcance.)
 
-- **30-09 · Tablas nuevas nacen con todo concedido.** Los privilegios por defecto de `public` (de `postgres` y `supabase_admin`) conceden `arwdDxtm` a `anon` y `authenticated` en cada tabla nueva. La T1.4 (`sync_estado`) y cualquier tabla futura saldrán con todo para `anon` salvo que la migración haga `revoke all … from anon, authenticated` antes del `grant`. Arreglo de raíz (tarea aparte): `alter default privileges in schema public revoke all on tables from anon, authenticated;` para ambos dueños.
+- **30-09 · Tablas nuevas nacen con todo concedido.** Los privilegios por defecto de `public` (de `postgres` y `supabase_admin`) conceden `arwdDxtm` a `anon` y `authenticated` en cada tabla nueva. La T1.4 (`sync_estado`) y cualquier tabla futura saldrán con todo para `anon` salvo que la migración haga `revoke all … from anon, authenticated` antes del `grant`. Arreglo de raíz (tarea aparte): `alter default privileges in schema public revoke all on tables from anon, authenticated;` para ambos dueños. **21-12:** hecho en `20261221100000_anon_sin_permisos_por_defecto.sql` solo para `postgres` (desde `postgres` no se pueden cambiar los de `supabase_admin`); también cierra secuencias y funciones a `anon`. Prueba: `tests/permisos-anon.sql`.
 - **30-09 · El PR #1 (refactor) se fusionó en `main` antes de la FASE 2.** Producción ya lleva `lib/pasos.ts` con los fallos de la T2.1 y los botones de peticiones que la T2.2 quiere esconder. La FASE 2 ya no necesita rebase; se trabaja sobre `main`.
 - **30-09 · `main` local de `D:\panel-jordi` tiene cambios sin commitear** (service worker, `offline.html`, `registrar-sw.tsx`, `layout`, `manifest`, `next.config`, `proxy`). Es modo sin conexión, que está en «NO hacer». Además, esa copia está por detrás de `origin/main` (le faltan la fusión y la T0.2): hay que decidir qué se hace con esos cambios antes de hacer `pull`.
 - **30-09 · Esquema base:** en vez de un `db dump` en `20260925000000_esquema_base.sql`, se guardaron las migraciones reales (`20260925064957_esquema_panel`, `20260925151411_videos_fecha_trabajo`) copiadas de `supabase_migrations.schema_migrations`, para no duplicar `peticiones` ni `fecha_trabajo` al reconstruir. Decidido por Jordi.
