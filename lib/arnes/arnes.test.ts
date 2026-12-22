@@ -4,7 +4,7 @@ import { POST as rutinas } from "@/app/api/bots/arnes/rutinas/route";
 import { POST as tareas } from "@/app/api/bots/arnes/tareas/route";
 import { clavePuede } from "@/lib/bots/catalogo";
 import { RutinasIn, TareaIn } from "./esquemas";
-import { calcularPendientes, porAgente, rutinasVista, tareasAbiertas, type DatosPanel, type TareaFila } from "./vista";
+import { calcularPendientes, porAgente, rutinasVista, soloDeAgente, tareasAbiertas, type DatosPanel, type TareaFila } from "./vista";
 
 // Supabase falso en memoria: el upsert por id funciona como en Postgres (lo que no viene no se toca).
 type Filas = Record<string, Record<string, unknown>[]>;
@@ -17,7 +17,7 @@ function consulta(tabla: string) {
     neq: () => q,
     gte: () => q,
     order: () => q,
-    limit: () => q,
+    limit: (n: number) => ((filas = filas.slice(0, n)), q),
     then: (ok: (r: unknown) => unknown) => Promise.resolve({ data: filas, error: null, count: 0 }).then(ok),
   };
   return q;
@@ -59,16 +59,29 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("permisos", () => {
-  it("solo la llave de Antonio escribe y lee el arnés", () => {
-    for (const p of ["arnes:leer", "arnes:escribir"] as const) {
-      expect(clavePuede("antonio", p)).toBe(true);
-      for (const otra of ["ideas", "guionista", "editor", "dia", "finanzas", "salud", "documentos"] as const) expect(clavePuede(otra, p)).toBe(false);
-    }
+  it("solo la llave de Antonio escribe el arnés", () => {
+    expect(clavePuede("antonio", "arnes:escribir")).toBe(true);
+    for (const otra of ["ideas", "guionista", "editor", "dia", "finanzas", "salud", "documentos"] as const) expect(clavePuede(otra, "arnes:escribir")).toBe(false);
   });
-  it("otra llave válida: 403; sin llave buena: 401; y no se escribe nada", async () => {
+  it("otra llave lee solo lo suyo: ni tareas ajenas, ni rutinas, ni memoria, ni decisiones", async () => {
+    tablas.arnes_tareas = [
+      { ...tarea, user_id: "jordi", empezada_en: tarea.actualizado_en },
+      { ...tarea, user_id: "jordi", id: "t-ideas", agente: "ideas", empezada_en: tarea.actualizado_en },
+    ];
+    tablas.arnes_rutinas = [{ ...rutina, user_id: "jordi" }];
+    tablas.memoria_comun = [{ clave: "x", contenido: "y" }];
+    tablas.bots_llamadas = [...Array(600).fill("antonio"), "ideas"].map((bot) => ({ bot, metodo: "POST", ruta: `/api/bots/${bot}`, estado: 400, detalle: null, creado: tarea.actualizado_en }));
+    const r = await (await pedir(leer, undefined, CLAVE_IDEAS)).json();
+    expect(r.tareas.map((t: { id: string }) => t.id)).toEqual(["t-ideas"]);
+    expect(r.por_agente.map((g: { agente: string }) => g.agente)).toEqual(["ideas"]);
+    expect(r.rechazos_recientes.map((x: { ruta: string }) => x.ruta)).toEqual(["/api/bots/ideas"]);
+    for (const campo of ["rutinas", "memoria", "decisiones_de_jordi"]) expect(r).not.toHaveProperty(campo);
+  });
+  it("otra llave no escribe: 403; sin llave buena: 401; y no se guarda nada", async () => {
     expect((await pedir(rutinas, [rutina], CLAVE_IDEAS)).status).toBe(403);
     expect((await pedir(tareas, tarea, CLAVE_IDEAS)).status).toBe(403);
-    expect((await pedir(leer, undefined, CLAVE_IDEAS)).status).toBe(403);
+    vi.stubEnv("BOTS_API_KEY_EDITOR", "clave-de-prueba-editor-123456789");
+    expect((await pedir(leer, undefined, "clave-de-prueba-editor-123456789")).status).toBe(403);
     expect((await pedir(tareas, tarea, "una-clave-que-no-es-de-nadie")).status).toBe(401);
     expect(tablas.arnes_tareas).toBeUndefined();
     expect(tablas.arnes_rutinas).toBeUndefined();
@@ -237,5 +250,13 @@ describe("rutinas", () => {
     const ahora = new Date("2026-11-10T12:00:00Z").getTime();
     const v = rutinasVista([{ id: "pausa", nombre: "p", horario: "h", ultima_ejecucion: null, resultado: "ok", proxima: "2026-11-01T00:00:00Z", nota: null, actualizado: "", activa: false }, { id: "bien", nombre: "b", horario: "h", ultima_ejecucion: null, resultado: "ok", proxima: null, nota: null, actualizado: "" }], ahora);
     expect(v.map((x) => [x.id, x.atrasada])).toEqual([["bien", false], ["pausa", false]]);
+  });
+});
+
+describe("lo que ve un agente con su propia clave", () => {
+  it("solo sus tareas y sus pendientes", () => {
+    const t = (id: string, agente: string) => ({ id, agente }) as never;
+    const g = (agente: string) => ({ agente }) as never;
+    expect(soloDeAgente({ tareas: [t("1", "ideas"), t("2", "salud")], por_agente: [g("ideas"), g("finanzas")] }, "ideas")).toEqual({ tareas: [{ id: "1", agente: "ideas" }], por_agente: [{ agente: "ideas" }] });
   });
 });

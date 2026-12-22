@@ -17,7 +17,9 @@ describe("una sola clave: quién firma", () => {
   it("otra clave no puede firmar como otro bot", () => {
     expect(resolverAutor("ideas", "antonio", "actividad:escribir")).toBeNull();
     expect(resolverAutor("ideas", undefined, "guiones:escribir")).toBeNull();
-    expect(clavePuede("ideas", "videos:leer")).toBe(false);
+    expect(clavePuede("ideas", "videos:leer")).toBe(true); // para no proponer lo que ya se ha hecho
+    expect(clavePuede("ideas", "videos:crear")).toBe(false);
+    expect(clavePuede("guionista", "videos:leer")).toBe(false);
   });
   it("la clave de Antonio llega a todo lo de los bots", () => {
     expect(clavePuede("antonio", "ideas:escribir")).toBe(true);

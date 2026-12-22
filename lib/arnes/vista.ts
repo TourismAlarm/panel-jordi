@@ -238,6 +238,11 @@ export type GrupoAgente = {
   pendientes: Pendiente[];
 };
 
+// Lo que ve un agente que entra con su propia clave: sus tareas y sus pendientes, nada de los demás.
+export function soloDeAgente<T extends { tareas: TareaVista[]; por_agente: GrupoAgente[] }>(arnes: T, agente: AgenteArnes): Pick<T, "tareas" | "por_agente"> {
+  return { tareas: arnes.tareas.filter((t) => t.agente === agente), por_agente: arnes.por_agente.filter((g) => g.agente === agente) };
+}
+
 export function ordenarPendientes(p: Pendiente[]): Pendiente[] {
   return [...p].sort((a, b) => Number(b.quien === "jordi") - Number(a.quien === "jordi") || (a.desde ?? "9").localeCompare(b.desde ?? "9"));
 }

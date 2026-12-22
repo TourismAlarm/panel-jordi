@@ -57,14 +57,14 @@ export type Permiso =
   | "documentos:vencimientos" // lo único de documentos que lee Día: sin texto
   | "documentos:leer"
   | "documentos:ficha"
-  | "arnes:leer" // el arnés (/api/bots/arnes): solo Antonio lo escribe y lo lee
+  | "pendientes:leer" // GET /api/bots/arnes: Antonio lo ve entero; los demás, solo lo suyo
   | "arnes:escribir";
 
-const COMUNES: Permiso[] = ["guia:leer", "actividad:escribir", "bandeja:escribir", "bandeja:leer", "reglas:leer", "memoria:escribir", "memoria:leer"];
+const COMUNES: Permiso[] = ["guia:leer", "pendientes:leer", "actividad:escribir", "bandeja:escribir", "bandeja:leer", "reglas:leer", "memoria:escribir", "memoria:leer"];
 
 const PERMISOS: Record<Bot, Permiso[]> = {
-  antonio: [...COMUNES, "ideas:leer", "guiones:leer", "revisiones:escribir", "reglas:escribir", "edicion:escribir", "edicion:leer", "videos:leer", "videos:crear", "peticiones:leer", "peticiones:escribir", "redes:leer", "redes:escribir", "publicaciones:leer", "publicaciones:escribir", "arnes:leer", "arnes:escribir", "edicion:entregar", "edicion:cerrar"],
-  ideas: [...COMUNES, "ideas:escribir", "ideas:leer"],
+  antonio: [...COMUNES, "ideas:leer", "guiones:leer", "revisiones:escribir", "reglas:escribir", "edicion:escribir", "edicion:leer", "videos:leer", "videos:crear", "peticiones:leer", "peticiones:escribir", "redes:leer", "redes:escribir", "publicaciones:leer", "publicaciones:escribir", "arnes:escribir", "edicion:entregar", "edicion:cerrar"],
+  ideas: [...COMUNES, "ideas:escribir", "ideas:leer", "videos:leer"],
   guionista: [...COMUNES, "ideas:leer", "guiones:escribir", "guiones:leer"],
   editor: ["guia:leer", "edicion:tomar", "edicion:informar", "edicion:entregar", "reglas:leer"],
   dia: [...COMUNES, "hoy:leer", "hoy:escribir", "videos:leer", "documentos:vencimientos", "finanzas:resumen"],
