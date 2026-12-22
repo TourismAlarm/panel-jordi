@@ -30,13 +30,14 @@ export default async function Hoy() {
     fallos.push(que);
     return null;
   };
-  const [foto, decisiones, preguntas, tareas] = await Promise.all([
+  const [foto, decisiones, preguntas, tareas, cerradas] = await Promise.all([
     reunirHoy(supabase, userId),
     leerDecisiones(supabase, userId).catch(apuntar("Lo que has aplazado")),
     preguntasPorResponder().catch(apuntar("Preguntas")),
     supabase.from("arnes_tareas").select("id, titulo, falta, enlace, estado").eq("user_id", userId).in("estado", ["en_curso", "esperando_agente", "esperando_jordi"]).order("actualizado_en"),
+    supabase.from("arnes_tareas").select("id, titulo").eq("user_id", userId).in("estado", ["hecha", "cancelada"]).gte("cerrada_en", new Date(Date.now() - 14 * 86_400_000).toISOString()).limit(200),
   ]);
-  if (tareas.error) fallos.push("Tareas de Antonio");
+  if (tareas.error || cerradas.error) fallos.push("Tareas de Antonio");
 
   const guardado = foto.guardado;
   const agenda = foto.eventos.map((e) => ({ titulo: e.titulo, hora: e.todoElDia || !e.inicio ? "Todo el día" : hora(e.inicio), lugar: e.lugar, calendario: e.calendario }));
@@ -45,7 +46,7 @@ export default async function Hoy() {
   // Todo lo que espera algo de ti, en una sola lista. Lo demás (cuotas, ritmo de gasto, sueño) solo informa y va debajo.
   const prioridades = estadoCosas(leerPrioridades(guardado?.prioridades), guardado?.marcas, foto.abierto, { fecha: foto.fecha, tachadas: foto.tachadas });
   const abiertas = tareas.data ?? [];
-  const { cosas, luego, apartadas } = juntar({ hoy: foto.fecha, senales: foto.senales, prioridades, tareas: abiertas.filter((t) => t.estado === "esperando_jordi"), decisiones: decisiones ?? [] });
+  const { cosas, luego, apartadas } = juntar({ hoy: foto.fecha, senales: foto.senales, prioridades, tareas: abiertas.filter((t) => t.estado === "esperando_jordi"), cerradas: cerradas.data ?? [], decisiones: decisiones ?? [] });
   const informan = foto.senales.filter((s) => !pideAlgo(s) && s.modulo !== "agenda");
   const urgentes = informan.filter((s) => s.nivel === "urgente");
   const ojo = informan.filter((s) => s.nivel === "hoy");
@@ -79,7 +80,7 @@ export default async function Hoy() {
 
       <TeToca cosas={cosas} luego={luego} apartadas={apartadas} preguntas={preguntas?.length ?? 0} userId={userId} />
 
-      <ListaSenales titulo="Ojo" senales={urgentes} urgente />
+      <ListaSenales titulo="Urgente" senales={urgentes} urgente />
       <ListaSenales titulo="Tenlo en cuenta" senales={ojo} plegable />
 
       <section className="flex flex-col gap-2" aria-label="Agenda de hoy">

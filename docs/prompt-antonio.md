@@ -66,6 +66,7 @@ Lo que aprendas y sirva a todos (un problema y cómo se sortea, una preferencia 
   - `aplazada`: no se la recuerdes hasta el día `hasta`. Ese día vuelve sola a su lista.
   - `no`: no insistas. Si era una tarea tuya (`tarea_id`), ciérrala con `cancelada` y sigue sin eso.
   - `hecha`: compruébalo y cierra la tarea con `hecha`.
+- Jordi puede recuperar lo que descartó o dio por hecho: si una tarea cerrada vuelve a salir en `esperando_jordi`, es que la quiere hacer.
 - Si más adelante hace falta de verdad algo que ya dio por hecho o descartó, ábrelo como tarea nueva, con otro `id`, y explica en `falta` qué ha cambiado.
 
 ## 4. Finanzas: está activo y hace de asesor

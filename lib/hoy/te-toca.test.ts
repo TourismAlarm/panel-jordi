@@ -6,8 +6,8 @@ import { diaDeAplazar, juntar, pideAlgo, type Decision, type TareaJordi } from "
 const hoy = "2026-12-22"; // martes
 const video = (id: string, paso: string, nivel: Senal["nivel"] = "saber"): Senal => ({ id: `elsa-${id}`, modulo: "elsa", nivel, titulo: `Vídeo ${id}`, detalle: paso, href: `/elsa/videos/${id}`, paso });
 const senal = (id: string, nivel: Senal["nivel"] = "saber"): Senal => ({ id, modulo: "finanzas", nivel, titulo: id });
-const lista = (p: { senales?: Senal[]; prioridades?: Prioridad[]; tareas?: TareaJordi[]; decisiones?: Decision[]; marcas?: Record<string, boolean> }) =>
-  juntar({ hoy, senales: p.senales ?? [], prioridades: estadoCosas(p.prioridades ?? [], p.marcas ?? {}, undefined), tareas: p.tareas ?? [], decisiones: p.decisiones ?? [] });
+const lista = (p: { senales?: Senal[]; prioridades?: Prioridad[]; tareas?: TareaJordi[]; decisiones?: Decision[]; marcas?: Record<string, boolean>; cerradas?: { id: string; titulo: string }[] }) =>
+  juntar({ hoy, senales: p.senales ?? [], prioridades: estadoCosas(p.prioridades ?? [], p.marcas ?? {}, undefined), tareas: p.tareas ?? [], cerradas: p.cerradas, decisiones: p.decisiones ?? [] });
 
 describe("Te toca: qué entra", () => {
   it("solo lo que pide algo; lo que informa se queda fuera", () => {
@@ -72,6 +72,22 @@ describe("Te toca: lo que ya has decidido", () => {
     const { cosas } = lista({ senales, tareas: [{ id: "x", titulo: "Guion", falta: "Contesta", enlace: "/elsa/videos/GE_901" }], decisiones: [{ clave: "tarea:x", decision: "no", hasta: null }] });
     expect(cosas).toHaveLength(1);
     expect(cosas[0].notas).toEqual([]);
+  });
+  it("la cosa de Antonio que se aplazó con el vídeo no vuelve sola si el vídeo sale de la lista", () => {
+    const decisiones = [{ clave: "video:GE_901:preguntas", decision: "aplazada", hasta: "2026-12-28" }, { clave: "texto:llama al cliente", decision: "aplazada", hasta: "2026-12-28" }];
+    expect(lista({ prioridades: [{ texto: "Llama al cliente" }], decisiones }).cosas).toEqual([]);
+  });
+  it("lo descartado por texto o enlace caduca a los 14 días; una tarea, no", () => {
+    const no = (clave: string) => [{ clave, decision: "no", hasta: null, creado: "2026-12-01T10:00:00Z" }];
+    expect(lista({ prioridades: [{ texto: "Llama al cliente" }], decisiones: no("texto:llama al cliente") }).cosas).toHaveLength(1);
+    expect(lista({ tareas: [{ id: "x", titulo: "X", falta: null, enlace: null }], decisiones: no("tarea:x") }).cosas).toEqual([]);
+  });
+  it("una tarea que Antonio ya cerró se puede recuperar, y si iba con un vídeo, con él", () => {
+    const d = (clave: string) => ({ clave, decision: "no", hasta: null, titulo: "Vídeo GE_901" });
+    const cerradas = [{ id: "x", titulo: "Guion" }];
+    expect(lista({ cerradas, decisiones: [d("tarea:x")] }).apartadas).toMatchObject([{ claves: ["tarea:x"], motivo: "no" }]);
+    expect(lista({ cerradas }).apartadas).toEqual([]);
+    expect(lista({ senales, cerradas, decisiones: [d("video:GE_901:preguntas"), d("tarea:x")] }).apartadas).toMatchObject([{ claves: ["video:GE_901:preguntas", "tarea:x"] }]);
   });
   it("lo tachado a mano se puede recuperar", () => {
     const r = lista({ prioridades: [{ texto: "Llamar al gestor" }], marcas: { "texto:llamar al gestor": true } });

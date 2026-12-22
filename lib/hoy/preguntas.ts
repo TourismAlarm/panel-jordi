@@ -9,7 +9,7 @@ import { vigente } from "./te-toca";
 export async function preguntasPorResponder() {
   const supabase = await supabaseServidor();
   const { data } = await supabase.auth.getClaims();
-  const [preguntas, decisiones] = await Promise.all([preguntasAbiertas(), leerDecisiones(supabase, data?.claims?.sub as string)]);
+  const [preguntas, decisiones] = await Promise.all([preguntasAbiertas(), leerDecisiones(supabase, data?.claims?.sub as string).catch((e: Error) => (console.error("Responder · decisiones:", e.message), []))]);
   const hoy = aISODia();
   const fuera = new Set(decisiones.filter((d) => vigente(d, hoy)).map((d) => d.clave));
   return preguntas.filter((x) => !fuera.has(`video:${x.videoId}:preguntas`));

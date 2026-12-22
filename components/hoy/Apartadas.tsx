@@ -33,8 +33,7 @@ export function Apartadas({ apartadas }: { apartadas: Apartada[] }) {
               aria-label={`Volver a poner: ${a.titulo}`}
               onClick={() =>
                 empezar(async () => {
-                  // Las marcas solo hacen falta para destachar lo hecho.
-                  setFallo(!(await recuperarCosa(a.claves, a.motivo === "hecha" ? a.marcas : [])));
+                  setFallo(!(await recuperarCosa(a.claves, a.marcas)));
                 })
               }
             >

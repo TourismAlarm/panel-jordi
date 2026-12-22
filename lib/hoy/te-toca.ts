@@ -7,7 +7,7 @@ import type { ModuloSenal, Senal } from "./senales";
 // Lo que se puede resolver sin salir de Hoy. Sin acción, la cosa solo se abre, se aplaza o se da por hecha.
 export type Accion = "preguntas" | "material" | "montaje" | "ideas" | "reglas" | "guiones" | "bandeja" | "propuestas";
 
-export type Decision = { clave: string; decision: string; hasta: string | null };
+export type Decision = { clave: string; decision: string; hasta: string | null; titulo?: string; creado?: string };
 export type TareaJordi = { id: string; titulo: string; falta: string | null; enlace: string | null };
 type Prioridad = ReturnType<typeof estadoCosas>[number];
 
@@ -73,10 +73,16 @@ function deSenal(s: Senal): Cosa {
   };
 }
 
-// Una decisión vale mientras no llegue el día en que la cosa vuelve.
-export const vigente = (d: Decision | undefined, hoy: string) => (d && (d.decision !== "aplazada" || (d.hasta !== null && d.hasta > hoy)) ? d : undefined);
+// Una decisión vale mientras no llegue el día en que la cosa vuelve. La de una cosa de hoy de Antonio va por su enlace o su texto,
+// que puede servir otro día para algo distinto: caduca a los 14 días, igual que lo tachado.
+export function vigente(d: Decision | undefined, hoy: string): Decision | undefined {
+  if (!d) return undefined;
+  if (d.decision === "aplazada") return d.hasta !== null && d.hasta > hoy ? d : undefined;
+  if (/^(video|tarea):/.test(d.clave) || !d.creado) return d;
+  return d.creado.slice(0, 10) >= sumarDias(hoy, -14) ? d : undefined;
+}
 
-export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Prioridad[]; tareas: TareaJordi[]; decisiones: Decision[] }) {
+export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Prioridad[]; tareas: TareaJordi[]; cerradas?: { id: string; titulo: string }[]; decisiones: Decision[] }) {
   const decididas = new Map(p.decisiones.map((d) => [d.clave, d]));
   const decision = (clave: string) => vigente(decididas.get(clave), p.hoy);
   const grupos = new Map<string, Cosa>();
@@ -117,6 +123,7 @@ export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Priorida
       grupos.set(grupo, suelta);
       continue;
     }
+    if (decision(c.clave)) continue; // la aplazaste o descartaste con el paso anterior
     ya.rango = Math.min(ya.rango, suelta.rango) as Cosa["rango"];
     ya.marcas.push(c.clave);
     ya.notas.unshift(c.texto);
@@ -129,6 +136,16 @@ export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Priorida
     const d = suyas.every(decision) ? decision(suyas[0]) : undefined;
     if (d) apartadas.push({ claves: c.claves, marcas: c.marcas, titulo: c.titulo, motivo: d.decision as Apartada["motivo"], hasta: d.hasta });
     else cosas.push({ ...c, notas: [...new Set(c.notas)] });
+  }
+  // Lo que diste por hecho o descartaste y Antonio ya ha cerrado: sigue aquí para poder recuperarlo.
+  for (const t of p.cerradas ?? []) {
+    const clave = `tarea:${t.id}`;
+    const d = decision(clave);
+    if (!d || d.decision === "aplazada") continue;
+    const titulo = d.titulo ?? t.titulo;
+    const junta = apartadas.find((a) => a.titulo === titulo && a.motivo === d.decision);
+    if (junta) junta.claves.push(clave);
+    else apartadas.push({ claves: [clave], marcas: [], titulo, motivo: d.decision as Apartada["motivo"], hasta: null });
   }
   return { cosas: cosas.sort((a, b) => a.rango - b.rango), luego, apartadas };
 }

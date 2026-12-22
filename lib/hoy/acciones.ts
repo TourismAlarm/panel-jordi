@@ -49,7 +49,7 @@ export async function decidirCosa(c: { claves: string[]; marcas: string[]; titul
   const id = await idDeJordi();
   if (!id || !listaDeClaves(c?.claves) || !listaDeClaves(c.marcas) || typeof c.titulo !== "string" || !["manana", "semana", "no", "hecha"].includes(que)) return false;
   // Una cosa suelta de Antonio dada por hecha se tacha, como siempre; una tarea suya se guarda como decisión.
-  const claves = que === "hecha" ? c.claves.filter((k) => !c.marcas.includes(k)) : c.claves;
+  const claves = que === "hecha" ? c.claves.filter((k) => !c.marcas.includes(k)) : [...new Set([...c.claves, ...c.marcas])];
   if (!claves.length && !c.marcas.length) return false;
   if (que === "hecha" && !(await marcar(id, c.marcas, true))) return false;
 
@@ -62,6 +62,7 @@ export async function decidirCosa(c: { claves: string[]; marcas: string[]; titul
     const { error } = await supabaseAdmin().from("hoy_decisiones").upsert(claves.map((clave) => ({ user_id: id, clave, decision, hasta, titulo, enlace, creado })), { onConflict: "user_id,clave" });
     if (error) {
       console.error("Te toca · decidir:", error.message);
+      if (que === "hecha") await marcar(id, c.marcas, false); // o todo o nada
       return false;
     }
   }
@@ -75,14 +76,25 @@ export async function decidirCosa(c: { claves: string[]; marcas: string[]; titul
 export async function recuperarCosa(claves: string[], marcas: string[]): Promise<boolean> {
   const id = await idDeJordi();
   if (!id || !listaDeClaves(claves) || !listaDeClaves(marcas)) return false;
-  if (claves.length) {
-    const { error } = await supabaseAdmin().from("hoy_decisiones").delete().eq("user_id", id).in("clave", claves);
+  // Primero lo tachado y al final la decisión: si algo falla a medias, la cosa sigue apartada y se puede repetir.
+  if (!(await marcar(id, marcas, false))) return false;
+  const tareas = claves.filter((k) => k.startsWith("tarea:")).map((k) => k.slice(6));
+  if (tareas.length) {
+    // Si Antonio ya la había cerrado, vuelve a esperarte.
+    const { error } = await supabaseAdmin().from("arnes_tareas").update({ estado: "esperando_jordi", cerrada_en: null, actualizado_en: new Date().toISOString() }).eq("user_id", id).in("id", tareas).in("estado", ["hecha", "cancelada"]);
+    if (error) {
+      console.error("Te toca · reabrir:", error.message);
+      return false;
+    }
+  }
+  const todas = [...new Set([...claves, ...marcas])];
+  if (todas.length) {
+    const { error } = await supabaseAdmin().from("hoy_decisiones").delete().eq("user_id", id).in("clave", todas);
     if (error) {
       console.error("Te toca · recuperar:", error.message);
       return false;
     }
   }
-  if (!(await marcar(id, marcas, false))) return false;
   revalidatePath("/");
   revalidatePath("/responder");
   return true;
