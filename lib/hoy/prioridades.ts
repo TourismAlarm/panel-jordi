@@ -73,7 +73,7 @@ export function estadoCosas(prioridades: Prioridad[], marcas: unknown, abierto: 
   const delDia = marcasPorClave(marcas, prioridades);
   return prioridades.map((p) => {
     const clave = claveCosa(p);
-    const resuelta = resueltaSola(p.enlace, abierto);
+    const resuelta = cosaResuelta(p, abierto);
     const hoy = delDia[clave];
     const antes = hoy === undefined ? dia.tachadas?.[clave] : undefined;
     const aMano = hoy ?? (antes ? true : undefined);
@@ -82,6 +82,23 @@ export function estadoCosas(prioridades: Prioridad[], marcas: unknown, abierto: 
     const hecha_el = como !== "a mano" ? null : hoy === true ? (dia.fecha ?? null) : (antes ?? null);
     return { ...p, clave, resuelta, hecha, como, hecha_el };
   });
+}
+
+// A dónde lleva una cosa y si se puede tachar sola. Si Antonio no pone enlace pero nombra un solo vídeo («GE_050: contesta…»),
+// el panel lo pone. Ese enlace deducido solo tacha las cosas de contestar preguntas: en «falta grabarlo» o «móntalo tú»,
+// que el vídeo no te espere en el panel no quiere decir que lo hayas hecho. No cambia la clave ni lo que lee Antonio.
+export function destino(p: { texto: string; enlace?: string }): { enlace?: string; automatica: boolean } {
+  if (p.enlace) return { enlace: p.enlace, automatica: true };
+  const videos = new Set(p.texto.toUpperCase().match(/\bGE_\d{3,}\b/g));
+  if (videos.size !== 1) return { automatica: false };
+  const preguntas = /\bpreguntas?\b/i.test(p.texto);
+  return { enlace: `/elsa/videos/${[...videos][0]}${preguntas ? "#preguntas" : ""}`, automatica: preguntas };
+}
+
+// ¿Está ya resuelta esta cosa? Con enlace propio o deducido. null = no se puede saber.
+export function cosaResuelta(p: { texto: string; enlace?: string }, a: Abierto | undefined): boolean | null {
+  const d = destino(p);
+  return d.automatica ? resueltaSola(d.enlace, a) : null;
 }
 
 // Lo que todavía te espera en cada módulo. null = no se ha podido leer: entonces no se tacha nada solo.

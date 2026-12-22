@@ -9,7 +9,7 @@ import { Card } from "@/components/shadcn/card";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { formatearFechaHora } from "@/lib/fechas";
 import { estadoBloque } from "@/lib/hoy/contexto";
-import { claveCosa, leerPrioridades, marcasPorClave, resueltaSola } from "@/lib/hoy/prioridades";
+import { claveCosa, cosaResuelta, destino, leerPrioridades, marcasPorClave } from "@/lib/hoy/prioridades";
 import { reunirHoy } from "@/lib/hoy/reunir";
 import { hoyLargo } from "@/lib/formato";
 
@@ -29,7 +29,7 @@ export default async function Hoy() {
   const estadoCorreo = foto.contexto === "error" ? "error" : estadoBloque(foto.correosEn, foto.correos);
   // Cada cosa con su clave estable (enlace o título normalizado) y, si Jordi ya la tachó otro día de los 14 anteriores, cuándo.
   const leidas = leerPrioridades(guardado?.prioridades);
-  const prioridades = leidas.map((p) => ({ ...p, clave: claveCosa(p), resuelta: resueltaSola(p.enlace, foto.abierto), tachadaEl: foto.tachadas?.[claveCosa(p)] ?? null }));
+  const prioridades = leidas.map((p) => ({ ...p, enlace: destino(p).enlace, clave: claveCosa(p), resuelta: cosaResuelta(p, foto.abierto), tachadaEl: foto.tachadas?.[claveCosa(p)] ?? null }));
   const marcas = marcasPorClave(guardado?.marcas, leidas);
   const urgentes = foto.senales.filter((s) => s.nivel === "urgente");
   const deHoy = foto.senales.filter((s) => s.nivel === "hoy" && s.modulo !== "agenda");
