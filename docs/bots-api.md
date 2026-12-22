@@ -11,6 +11,29 @@ Cada llamada dice para quién trabaja con el campo `bot` (`antonio`, `ideas` o `
 - **Respuestas:** `201`/`200` bien · `400` datos no válidos (`detalle` dice qué) · `401` clave mala · `403` ese bot no hace eso · `404` no existe (también una ruta que no existe: siempre JSON, nunca una página) · `409` conflicto (`error` dice cuál) · `422` lleva datos de clientes (`detalle` dice dónde) · `429` espera 60 s · `500`/`503` reintenta más tarde.
 - **Nada de borrar:** ninguna ruta borra.
 
+## Entrar por MCP: `/api/bots/mcp`
+
+Para que un agente se conecte sin pegarle este manual. Es un servidor MCP (Streamable HTTP, sin sesiones) con la misma clave de siempre en `Authorization: Bearer <clave>`. El agente ve solo las herramientas que su clave puede usar, cada una con su explicación.
+
+| Herramienta | Qué hace | Ruta que usa |
+|---|---|---|
+| `que_hay_pendiente` | Lo que hay a medias y a quién le toca | `GET arnes` |
+| `ver_videos` | Todos los vídeos, o uno con guion y respuestas (`id`) | `GET videos`, `GET preguntas` |
+| `proponer_idea` | Una idea para que Jordi decida | `POST ideas` |
+| `preguntar_a_jordi` | Pregunta, aviso o borrador en la Bandeja | `POST bandeja` |
+| `ver_respuestas` | Lo que Jordi ha contestado en la Bandeja | `GET bandeja?estado=respondido` |
+| `informar` | Apunta un trabajo en Actividad | `POST actividad` |
+
+Permisos, límite, filtro de datos de clientes y registro son los de esas rutas. En `bots_llamadas` salen como `/api/bots/mcp/<ruta>`. Es una prueba (fase 4): el resto de `/api/bots/*` sigue igual y Antonio no tiene que cambiar nada.
+
+**Conectarlo en Grok Bot** (con la clave de Ideas, que solo firma como Ideas):
+
+1. En Vercel, crea `BOTS_API_KEY_IDEAS` (Production) con el resultado de `openssl rand -hex 32` y vuelve a desplegar.
+2. En Grok Bot, añade un conector propio: tipo HTTPS remoto, dirección `https://panel-jordi.vercel.app/api/bots/mcp`, cabecera `Authorization` con valor `Bearer <clave>`.
+3. Pídele: «Mira qué hay pendiente en el panel y propón una idea de vídeo que no se haya hecho».
+
+Para cortar el acceso, borra la variable en Vercel y vuelve a desplegar.
+
 ## `GET /api/bots/guia`
 
 Estas instrucciones, siempre al día. La lee cualquier bot con su clave.
@@ -367,7 +390,7 @@ curl -X POST https://panel-jordi.vercel.app/api/bots/memoria   -H "Authorization
 
 ## El arnés de Antonio: `/api/bots/arnes`
 
-Todo lo que Antonio tiene entre manos, en un sitio. Así, si se corta el uso o se reinicia, no se pierde el contexto. Jordi lo ve en **`/antonio`** (enlace en la portada). **Solo la clave de Antonio** lee y escribe aquí: cualquier otra recibe `403`.
+Todo lo que Antonio tiene entre manos, en un sitio. Así, si se corta el uso o se reinicia, no se pierde el contexto. Jordi lo ve en **`/antonio`** (enlace en la portada). **Solo la clave de Antonio** escribe aquí y lo lee entero. Un bot con su propia clave lee solo lo suyo (`tareas`, `por_agente` y `rechazos_recientes` de ese bot, sin rutinas, memoria ni decisiones). La del Editor recibe `403`.
 
 Lo que el panel ya sabe no se escribe: se calcula. Preguntas sin contestar o sin recoger, peticiones abiertas, ediciones listas, bloqueadas o fallidas, guiones por aprobar, vídeos sin material, días sin métricas de salud, vencimientos y fallos del registro de Actividad. Lo único que escribe Antonio son sus **rutinas** y sus **tareas a medias**.
 

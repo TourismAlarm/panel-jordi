@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Plan de mejora, fase 4: prueba de conexión por MCP (2026-12-22)
+- **Servidor MCP en `/api/bots/mcp`**: un agente entra con la dirección y su clave y descubre solo qué puede hacer. Seis herramientas sobre las rutas que ya había; Antonio sigue igual.
+- **La clave de Ideas** ve sus pendientes y los vídeos hechos, para no repetir. Los bots con clave propia (menos el Editor) leen en el arnés solo lo suyo.
+- Sin migración. Para probarlo falta crear `BOTS_API_KEY_IDEAS` en Vercel.
+
 ## Plan de mejora, fase 3: saber qué ha caído (2026-12-22)
 - **Pantalla «Conexiones»** (`/conexiones`): Antonio, los avisos que recibe, el PC, Garmin, cada banco, el Editor y el correo. Cada una dice su última señal y, si ha caído, qué hacer. «No me avises de esta» para lo que ya no uses.
 - **Un correo cuando algo cae y otro cuando vuelve**, sin repetir (T3.2). El silencio de Antonio y del PC solo cuenta de 7:30 a 20:30, para no avisar cada noche. Necesita `RESEND_API_KEY`; sin ella todo lo demás funciona igual.

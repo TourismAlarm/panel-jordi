@@ -8,7 +8,8 @@ import { IdBot } from "./esquemas";
 import { revisarDatos } from "./limpieza";
 import { detalleDeRechazo } from "./rechazos";
 
-function identificar(request: Request): Bot | null {
+// De quién es la clave de la llamada. null = de nadie.
+export function identificar(request: Request): Bot | null {
   return IDS_BOTS.find((b) => bearerNoAutorizado(request, BOTS[b].variable) === null) ?? null;
 }
 

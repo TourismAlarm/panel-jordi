@@ -187,7 +187,8 @@ El estado no se apunta dos veces: se calcula de donde vive.
 1. La ruta va en `app/api/bots/…`, siempre dentro de `conBot(request, "permiso", …)` (`lib/bots/entrada.ts`).
 2. El permiso se añade en `lib/bots/catalogo.ts` y se da solo al bot que lo necesita.
 3. El cuerpo se valida con un esquema de zod y el contrato se escribe en `docs/bots-api.md`: es lo que lee Antonio.
-4. Los bots proponen; lo que cambia dinero, salud o documentos lo decide Jordi en el panel. `lib/bots/vida.test.ts` lo vigila.
+4. Si un agente la tiene que usar por MCP, se añade a `lib/mcp/herramientas.ts`: llama a la ruta, sin lógica propia.
+5. Los bots proponen; lo que cambia dinero, salud o documentos lo decide Jordi en el panel. `lib/bots/vida.test.ts` lo vigila.
 
 ## Comprobar antes de subir
 
