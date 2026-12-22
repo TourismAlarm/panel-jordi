@@ -7,10 +7,10 @@ create function public.cerrar_publicado(vid text, salio timestamptz) returns voi
 language plpgsql set search_path = ''
 as $$
 begin
-  -- Uno en curso no se toca: lo está montando el Editor y es él quien informa.
+  -- También uno en curso: si terminara después, sacaría el vídeo de «Publicado». Al informar, el Editor recibe un 409.
   update public.encargos_edicion
   set estado = 'cerrado', error = 'Cerrado solo: el vídeo ya está publicado', terminado_en = now()
-  where video_id = vid and creado <= salio and estado in ('pendiente', 'bloqueado', 'fallido', 'cambios', 'listo');
+  where video_id = vid and creado <= salio and estado in ('pendiente', 'en_curso', 'bloqueado', 'fallido', 'cambios', 'listo');
 
   update public.videos
   set estado = 'publicado', por_revisar = false, siguiente_paso = null, actualizado_en = now()

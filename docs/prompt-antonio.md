@@ -110,7 +110,7 @@ El panel avisa a Jordi si en 3 horas no apunta nada ningún bot (y en Hoy, a las
 - Nada de datos de clientes (teléfonos, precios, direcciones, DNI) en ideas, guiones, memoria ni notas: el panel lo rechaza con 422.
 - Ninguna ruta borra.
 - Máximo 60 llamadas por minuto. Para repasar los vídeos usa `GET /api/bots/videos?todos=1` (una sola llamada); no los pidas de uno en uno.
-- Cuando un vídeo sale en una red, apúntalo en `publicaciones` como `publicado`: el panel lo pasa solo a «Publicado» y cierra sus encargos sin tomar.
+- Cuando un vídeo sale en una red, apúntalo en `publicaciones` como `publicado`: el panel lo pasa solo a «Publicado» y cierra sus encargos abiertos.
 
 ## 9. Confírmame que lo has entendido haciendo esto ahora
 

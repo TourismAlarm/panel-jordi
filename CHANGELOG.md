@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## Plan de mejora, fase 1: arreglar lo que falla (2026-12-22)
-- **Lo publicado sale como publicado.** Apuntar una publicación pasa el vídeo a «Publicado» y cierra sus encargos sin tomar. Migración `20261222180000_publicar_cierra_video.sql`, que corrige también los que se quedaron con el estado viejo.
+- **Lo publicado sale como publicado.** Apuntar una publicación pasa el vídeo a «Publicado» y cierra sus encargos abiertos. Migración `20261222180000_publicar_cierra_video.sql`, que corrige también los que se quedaron con el estado viejo.
 - **`GET /api/bots/videos?todos=1`**: todos los vídeos en una llamada. Los `429` salen en `rechazos_recientes`, dicen qué hacer y ya no cuentan para el límite.
 - **Hoy enlaza solo** las cosas que nombran un vídeo aunque Antonio no ponga enlace.
 - El filtro de teléfonos no confunde los nombres de archivo de la cámara.

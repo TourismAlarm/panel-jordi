@@ -4,6 +4,7 @@ begin
   insert into public.videos (id, titulo, estado, origen) values
     ('GE_9901', 'Prueba', 'guion_listo_falta_material', 'panel'), ('GE_9902', 'Archivado', 'archivado', 'panel');
   perform public.crear_encargo('GE_9901', null, 'corte', '[]', '', '{}', '', 'antonio');
+  update public.encargos_edicion set estado = 'en_curso', tomado_en = now() where video_id = 'GE_9901';
 
   -- Programar no cambia nada.
   insert into public.publicaciones (video_id, red, estado, fecha, creado_por) values ('GE_9901', 'instagram', 'programado', now(), 'antonio');

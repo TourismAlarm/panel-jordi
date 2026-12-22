@@ -327,7 +327,7 @@ Cuándo sale cada vídeo en cada red: es lo que rellena la tarjeta «Para public
 
 La tarjeta enseña lo `programado` por fecha y, al final como «Sin fecha», los vídeos aprobados que no tienen ninguna fila. Lo `publicado` no sale.
 
-**Publicar cierra el vídeo:** la primera red que apuntas como `publicado` pasa el vídeo a «Publicado» y cierra sus encargos sin tomar. Las demás redes programadas siguen saliendo en la tarjeta. Un encargo pedido después de `fecha` es un montaje nuevo y no se cierra. Reenviar la misma publicación no cambia nada.
+**Publicar cierra el vídeo:** la primera red que apuntas como `publicado` pasa el vídeo a «Publicado» y cierra sus encargos abiertos; si el Editor informa de uno ya cerrado, recibe `409`. Las demás redes programadas siguen saliendo en la tarjeta. Un encargo pedido después de `fecha` es un montaje nuevo y no se cierra. Reenviar la misma publicación no cambia nada.
 
 ```bash
 curl -X POST https://panel-jordi.vercel.app/api/bots/publicaciones   -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"   -H "Content-Type: application/json"   -d '{"items":[{"video_id":"GE_033","red":"instagram","fecha":"2026-11-12T20:30:00+01:00","estado":"programado"}]}'

@@ -21,6 +21,7 @@ describe("la guía por secciones", () => {
   it("una sección trae sus subsecciones y nada más", () => {
     expect(buscarEnGuia(md, "redes")).toBe("## Redes\na\n\n### `POST /api/bots/redes/fotos`\nb");
     expect(buscarEnGuia(md, "ideas")).toContain("# esto no es un título");
+    expect(buscarEnGuia(md, "doc")).toBe("# Doc\nintro");
     expect(buscarEnGuia(md, "nada")).toBeNull();
     expect(buscarEnGuia(md, " ")).toBeNull();
   });

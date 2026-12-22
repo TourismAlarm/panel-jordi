@@ -23,9 +23,9 @@ export function buscarEnGuia(md: string, pedido: string): string | null {
   if (!busca) return null;
   const dentro = new Set<number>();
   todas.forEach((s, i) => {
-    // El título del documento no cuenta: con él saldría todo.
-    if (i === 0 || !plano(s.titulo).includes(busca)) return;
+    if (!plano(s.titulo).includes(busca)) return;
     dentro.add(i);
+    if (i === 0) return; // el título del documento trae solo su introducción: con sus subsecciones saldría todo
     for (let j = i + 1; j < todas.length && todas[j].nivel > s.nivel; j++) dentro.add(j);
   });
   return dentro.size ? [...dentro].sort((a, b) => a - b).map((i) => todas[i].texto.trim()).join("\n\n") : null;
