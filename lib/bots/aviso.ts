@@ -15,6 +15,7 @@ export type EventoAviso =
   | { evento: "guion_pedido"; peticion_id: string; texto: string; fecha_trabajo: string | null }
   | { evento: "peticion_deshecha"; peticion_id: string }
   | { evento: "pregunta_respondida"; video_id: string; clave: string; texto: string; respuesta: string }
+  | { evento: "respuesta_corregida"; peticion_id: string; video_id: string; clave: string; texto: string; respuesta: string }
   | { evento: "edicion_lista"; encargo_id: string; video_id: string; version: number; estado: "listo" | "bloqueado" | "fallido" }
   | { evento: "documento_nuevo"; documento_id: string; nombre: string; mime: string | null; categoria: string; subido_en: string }
   | { evento: "dia"; fecha: string }

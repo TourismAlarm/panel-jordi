@@ -5,16 +5,20 @@ import { AreaTexto, Aviso, BotonEnviar, ErrorCampo, Etiqueta, Tarjeta } from "@/
 import { useBorrador } from "@/hooks/usar-borrador";
 import { responder } from "@/lib/acciones";
 import { claveBorrador } from "@/lib/borrador";
+import type { Peticion } from "@/lib/datos/peticiones";
 import { estadoPregunta, fasePregunta } from "@/lib/estados";
 import type { Pregunta } from "@/lib/datos/preguntas";
 import { NO_SE, separarOpciones, TEXTO_NO_SE, textoRespuesta } from "@/lib/respuestas";
+import { CorregirRespuesta } from "./CorregirRespuesta";
 import s from "./FormPregunta.module.css";
 
 type P = Pick<Pregunta, "id" | "clave" | "texto" | "respuesta" | "respondida_en" | "recogida_en">;
 
 // Una pregunta del guionista: botones de un toque si trae opciones, «No lo sé» siempre, y la caja para escribir
-// (o la respuesta, si ya está recogida). quien: quién la recoge. Lo que escribes y no envías se queda guardado en el móvil.
-export function FormPregunta({ videoId, p, quien = "Antonio" }: { videoId: string; p: P; quien?: string }) {
+// (o la respuesta, si ya está recogida, con «Corregir» si se puede). correccion: la última que pediste. quien: quién la recoge. Lo que escribes y no envías se queda guardado en el móvil.
+type Props = { videoId: string; p: P; quien?: string; corregible?: boolean; correccion?: Peticion };
+
+export function FormPregunta({ videoId, p, quien = "Antonio", corregible, correccion }: Props) {
   const [estado, accion] = useActionState(responder, null);
   const { pregunta, opciones } = separarOpciones(p.texto);
   const [texto, escribir] = useBorrador(claveBorrador(p.id, p.texto), p.respuesta === NO_SE ? "" : (p.respuesta ?? ""), estado);
@@ -43,7 +47,10 @@ export function FormPregunta({ videoId, p, quien = "Antonio" }: { videoId: strin
       <Etiqueta tono={e.tono}>{e.texto}</Etiqueta>
 
       {fase === "recogida" ? (
-        <p className={s.respuesta}>{textoRespuesta(p.respuesta)}</p>
+        <>
+          <p className={s.respuesta}>{textoRespuesta(p.respuesta)}</p>
+          {corregible && <CorregirRespuesta p={p} correccion={correccion} />}
+        </>
       ) : (
         <>
           <div className={s.toques}>
