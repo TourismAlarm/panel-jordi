@@ -58,9 +58,23 @@ export function senalesElsa(p: { hoy: string; proyectos: ProyectoElsa[]; reglasP
   // Señal de vida del sistema: lo último que ha apuntado cualquier bot (o el PC, mientras siga encendido).
   const horas = p.ultimaSenal ? (p.ahora - new Date(p.ultimaSenal).getTime()) / 3_600_000 : null;
   if (horas === null || horas > 12) {
-    s.push({ id: "elsa-sin-senal", modulo: "sistema", nivel: "hoy", titulo: "Antonio y los bots no dan señal", detalle: horas === null ? "Aún no han apuntado nada" : `Lo último que apuntaron fue hace ${Math.round(horas)} h`, href: "/antonio" });
+    s.push({ id: "elsa-sin-senal", modulo: "sistema", nivel: "hoy", titulo: "Antonio y los bots no dan señal", detalle: horas === null ? "Aún no han apuntado nada" : `Lo último que apuntaron fue hace ${Math.round(horas)} h`, href: "/conexiones" });
   }
   return s;
+}
+
+// ── Conexiones ───────────────────────────────────────────────
+// Lo que la última comprobación vio caído (lib/conexiones/revisar.ts). Los bancos ya salen en las señales de Finanzas.
+export function senalesConexiones(caidas: { id: string; nombre: string }[]): Senal[] {
+  return caidas
+    .filter((c) => !c.id.startsWith("banco:"))
+    .map((c) => ({ id: `conexion-${c.id}`, modulo: "sistema" as const, nivel: "hoy" as const, titulo: `${c.nombre}: conexión caída`, detalle: "Mira cómo arreglarlo", href: "/conexiones" }));
+}
+
+// Si ya se dice qué ha caído, sobran las señales que decían lo mismo con menos detalle.
+export function sinRepetir(senales: Senal[]): Senal[] {
+  const hay = new Set(senales.map((s) => s.id));
+  return senales.filter((s) => !(s.id === "elsa-sin-senal" && hay.has("conexion-antonio")) && !(s.id === "sal-viejo" && hay.has("conexion-garmin")));
 }
 
 // ── Finanzas ─────────────────────────────────────────────────

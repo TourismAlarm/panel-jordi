@@ -43,6 +43,8 @@ Enable Banking: usa las mismas credenciales que la app vieja (`ENABLE_BANKING_AP
 
 La portada **Hoy** reúne ELSA, Finanzas, Salud, Documentos y Bandeja. El **resumen redactado** lo escribe el bot Día de Antonio; el panel deja antes uno sencillo, sin IA, cada mañana (cron `/api/cron/resumen-diario`, 06:00 UTC) y se lee en la app; el botón «Pedir el resumen a Antonio» se lo pide al bot Día; si Antonio no responde, deja el sencillo. Sin correo. No usa la API de Anthropic. Necesita `CRON_SECRET`.
 
+**Conexiones** (`/conexiones`) dice qué va y qué ha caído (Antonio, sus avisos, el PC, Garmin, cada banco y el Editor) y cómo arreglarlo. El cron `/api/cron/conexiones` lo mira cada hora de día y escribe un correo cuando algo cae y otro cuando vuelve. En `vercel.json` son quince líneas, una por hora, porque el plan gratuito de Vercel solo deja que cada cron corra una vez al día. Para los correos basta con `RESEND_API_KEY`: sin dominio propio, Resend solo escribe al correo de su propia cuenta, así que tiene que ser el mismo que `ALLOWED_EMAIL`.
+
 La **agenda** y una **selección de correo** de Hoy las publica Antonio (`POST /api/bots/hoy/contexto`): Hoy ya no consulta Google. La conexión de Google de **Ajustes** se mantiene igual (solo lectura):
 
 1. En [Google Cloud Console](https://console.cloud.google.com) crea un proyecto → *APIs y servicios* → activa **Gmail API** y **Google Calendar API**.

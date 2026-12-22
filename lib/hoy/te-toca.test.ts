@@ -11,8 +11,8 @@ const lista = (p: { senales?: Senal[]; prioridades?: Prioridad[]; tareas?: Tarea
 
 describe("Te toca: qué entra", () => {
   it("solo lo que pide algo; lo que informa se queda fuera", () => {
-    const senales = [video("GE_901", "preguntas"), senal("elsa-ideas"), senal("bandeja"), senal("fin-propuestas"), senal("fin-banco-BancoX"), senal("doc-1"), senal("fin-cuota-Coche"), senal("fin-ritmo"), senal("elsa-sin-senal"), senal("sal-resumen")];
-    expect(senales.filter(pideAlgo).map((s) => s.id)).toEqual(["elsa-GE_901", "elsa-ideas", "bandeja", "fin-propuestas", "fin-banco-BancoX", "doc-1"]);
+    const senales = [video("GE_901", "preguntas"), senal("elsa-ideas"), senal("bandeja"), senal("fin-propuestas"), senal("fin-banco-BancoX"), senal("doc-1"), senal("fin-cuota-Coche"), senal("fin-ritmo"), senal("elsa-sin-senal"), senal("conexion-antonio"), senal("sal-resumen")];
+    expect(senales.filter(pideAlgo).map((s) => s.id)).toEqual(["elsa-GE_901", "elsa-ideas", "bandeja", "fin-propuestas", "fin-banco-BancoX", "doc-1", "conexion-antonio"]);
   });
   it("cada cosa del panel lleva cómo se resuelve", () => {
     const { cosas } = lista({ senales: [video("GE_901", "preguntas"), video("GE_902", "subir"), video("GE_903", "revisar"), senal("elsa-ideas")] });

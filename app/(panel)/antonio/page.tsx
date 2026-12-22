@@ -11,13 +11,14 @@ export const metadata: Metadata = { title: "Antonio" };
 // El arnés de Antonio: al abrirlo, todo lo que tiene entre manos. Cada fila enlaza a donde se comprueba.
 // Lo que te espera a ti y lo más viejo, arriba. Una tarea sin tocar en más de 24 h sale en rojo.
 
-const ESTADO_TAREA: Record<string, string> = { en_curso: "En curso", esperando_agente: "Esperando al agente", esperando_jordi: "Esperándote" };
+const ESTADO_TAREA: Record<string, string> = { en_curso: "En curso", esperando_agente: "Esperando al agente", esperando_jordi: "Esperándote", esperando_claude: "Para Claude Code" };
 const RESULTADO: Record<string, { texto: string; tono: Tono }> = { ok: { texto: "Bien", tono: "bien" }, fallo: { texto: "Falló", tono: "mal" }, nada: { texto: "Sin nada que hacer", tono: "neutro" } };
 const TIPO_MEMORIA: Record<string, string> = { problema: "Problema", skill: "Skill", decision: "Decisión", preferencia: "Preferencia", hecho: "Dato" };
 const ORDEN_MEMORIA = ["problema", "skill", "decision", "preferencia", "hecho"];
 
 function aQuien(quien: Quien, agente: string) {
   if (quien === "jordi") return <Etiqueta tono="ojo">Te toca a ti</Etiqueta>;
+  if (quien === "claude") return <Etiqueta>Claude Code</Etiqueta>;
   return <Etiqueta tono="info">{quien === "antonio" ? "Antonio" : nombreAgente(agente)}</Etiqueta>;
 }
 
@@ -93,16 +94,18 @@ export default async function Antonio() {
   const { data } = await supabase.auth.getClaims();
   const arnes = await leerArnes(supabase, data?.claims?.sub as string);
   const tuyos = arnes.tareas.filter((t) => t.quien === "jordi").length + arnes.por_agente.reduce((n, g) => n + g.pendientes.filter((p) => p.quien === "jordi").length, 0);
+  const aMedias = arnes.tareas.filter((t) => t.quien !== "claude");
+  const paraClaude = arnes.tareas.filter((t) => t.quien === "claude");
   const memoria = [...arnes.memoria].sort((a, b) => ORDEN_MEMORIA.indexOf(a.tipo) - ORDEN_MEMORIA.indexOf(b.tipo));
 
   return (
     <Pantalla titulo="Antonio" subtitulo={tuyos ? `Lo que tiene entre manos · ${plural(tuyos, "cosa te toca", "cosas te tocan")} a ti` : "Lo que tiene entre manos"} volver={{ href: "/", texto: "Hoy" }}>
       {arnes.fallos.length > 0 && <Aviso tono="mal">No se ha podido leer: {arnes.fallos.join(", ")}. El resto está al día.</Aviso>}
 
-      <Seccion titulo="A medias" cuenta={arnes.tareas.length}>
-        {arnes.tareas.length ? (
+      <Seccion titulo="A medias" cuenta={aMedias.length}>
+        {aMedias.length ? (
           <Lista>
-            {arnes.tareas.map((t) => (
+            {aMedias.map((t) => (
               <FilaTarea key={t.id} t={t} />
             ))}
           </Lista>
@@ -110,6 +113,17 @@ export default async function Antonio() {
           <Vacio titulo="Nada a medias" texto="Antonio no ha dejado ninguna tarea abierta." />
         )}
       </Seccion>
+
+      {paraClaude.length > 0 && (
+        <Seccion titulo="Para Claude Code" cuenta={paraClaude.length}>
+          <p className="text-sm text-muted-foreground">Cambios en el propio panel que pide Antonio. No te tocan a ti: se hacen cuando trabajas con Claude Code.</p>
+          <Lista>
+            {paraClaude.map((t) => (
+              <FilaTarea key={t.id} t={t} />
+            ))}
+          </Lista>
+        </Seccion>
+      )}
 
       <Seccion titulo="Por agente">
         <div className="flex flex-col gap-4">

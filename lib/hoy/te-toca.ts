@@ -34,7 +34,7 @@ const ACCION_DE_SENAL: Record<string, Accion> = { "elsa-ideas": "ideas", "elsa-r
 
 // ¿Esta señal pide algo a Jordi? Las demás (una cuota, el ritmo de gasto, el sueño) solo informan.
 export function pideAlgo(s: Senal): boolean {
-  return !!s.paso || s.id in ACCION_DE_SENAL || /^(fin-banco-|doc-|sal-medico$)/.test(s.id);
+  return !!s.paso || s.id in ACCION_DE_SENAL || /^(conexion-|fin-banco-|doc-|sal-medico$)/.test(s.id);
 }
 
 // Los enlaces de Antonio llegan a veces con el dominio del panel: se quedan en la ruta.

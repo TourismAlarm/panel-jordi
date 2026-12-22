@@ -189,6 +189,7 @@ export function BankConnections() {
             {data.links.map((link) => {
               const days = daysUntil(link.valid_until);
               const expired = link.status === 'expired' || (days !== null && days <= 0);
+              const roto = !expired && link.status === 'error'; // no se puede leer: dar permiso otra vez lo arregla
               const soon = !expired && days !== null && days <= 14;
               return (
                 <li
@@ -206,7 +207,7 @@ export function BankConnections() {
                       <p className="text-xs text-destructive  truncate">{link.last_error}</p>
                     )}
                   </div>
-                  {expired || soon ? (
+                  {expired || roto || soon ? (
                     <button
                       type="button"
                       onClick={() => connect({ name: link.aspsp_name, country: link.aspsp_country })}
@@ -214,7 +215,7 @@ export function BankConnections() {
                       className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--ojo)] text-[var(--ojo)] hover:bg-[var(--ojo)]"
                     >
                       <AlertTriangle size={14} />
-                      {expired ? 'Reconectar' : `Renovar (${days} d)`}
+                      {expired || roto ? 'Reconectar' : `Renovar (${days} d)`}
                     </button>
                   ) : (
                     <span className="shrink-0 flex items-center gap-1 text-xs text-[var(--bien)] ">

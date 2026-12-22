@@ -186,6 +186,8 @@ En el panel: pon `PETICIONES_ACTIVAS = true` y muestra el estado real («esperan
 **Hecho cuando:** descartar desde el móvil → en el siguiente ciclo la carpeta está en `archivo/descartados/`, ningún agente la toca y el panel dice «hecho».
 
 ### T3.2 · Avisos por correo (Resend)
+**Hecho en parte 22-12-2026, en la app y no en el sync:** el cron `/api/cron/conexiones` escribe cuando una conexión cae (el sync, a las 2 h) y cuando vuelve. Preguntas nuevas, montaje listo y resumen diario ya salen en «Te toca» de Hoy y no se mandan por correo. Lo de abajo queda como estaba pensado al principio.
+
 **Decidido 21-12-2026:** canal **correo**, con Resend, al correo propietario (`ALLOWED_EMAIL`). El sync llama a la API HTTP de Resend con `RESEND_API_KEY` y `RESEND_FROM` (remitente de un dominio verificado en Resend).
 
 Los envía el propio sync, sin crear otra tarea programada. Casos:
