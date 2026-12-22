@@ -18,14 +18,17 @@ export async function GET(request: Request) {
   return conBot(request, "pendientes:leer", async (clave) => {
     const db = supabaseAdmin();
     const dueno = await duenoId();
+    // Lo que el panel ha rechazado en las últimas 24 h, para que no se repita. Si no se puede leer, el arnés sale igual.
+    // El filtro por bot va en la consulta: si no, los rechazos de otros podrían llenar el tope y tapar los suyos.
+    let rechazadas = db.from("bots_llamadas").select("*").gte("estado", 400).gte("creado", new Date(Date.now() - 86_400_000).toISOString());
+    if (clave !== "antonio") rechazadas = rechazadas.eq("bot", clave);
     const [arnes, decisiones, llamadas] = await Promise.all([
       leerArnes(db, dueno),
       decisionesParaBot(db, dueno).catch((e: Error) => (console.error("Arnés · decisiones:", e.message), null)),
-      // Lo que el panel ha rechazado en las últimas 24 h, para que no se repita. Si no se puede leer, el arnés sale igual.
-      db.from("bots_llamadas").select("*").gte("estado", 400).gte("creado", new Date(Date.now() - 86_400_000).toISOString()).order("creado", { ascending: false }).limit(500),
+      rechazadas.order("creado", { ascending: false }).limit(500),
     ]);
     if (llamadas.error) console.error("Arnés · rechazos:", llamadas.error.message);
-    const rechazos = agruparRechazos(((llamadas.data ?? []) as unknown as (Llamada & { bot: string; detalle?: string | null })[]).filter((l) => clave === "antonio" || l.bot === clave).map((l) => ({ ...l, detalle: l.detalle ?? null })));
+    const rechazos = agruparRechazos(((llamadas.data ?? []) as unknown as (Llamada & { detalle?: string | null })[]).map((l) => ({ ...l, detalle: l.detalle ?? null })));
     const origen = new URL(request.url).origin;
     const completo = (e: string | null) => (e?.startsWith("/") ? `${origen}${e}` : e);
     const conEnlaces = {

@@ -17,7 +17,7 @@ function consulta(tabla: string) {
     neq: () => q,
     gte: () => q,
     order: () => q,
-    limit: () => q,
+    limit: (n: number) => ((filas = filas.slice(0, n)), q),
     then: (ok: (r: unknown) => unknown) => Promise.resolve({ data: filas, error: null, count: 0 }).then(ok),
   };
   return q;
@@ -70,7 +70,7 @@ describe("permisos", () => {
     ];
     tablas.arnes_rutinas = [{ ...rutina, user_id: "jordi" }];
     tablas.memoria_comun = [{ clave: "x", contenido: "y" }];
-    tablas.bots_llamadas = ["antonio", "ideas"].map((bot) => ({ bot, metodo: "POST", ruta: `/api/bots/${bot}`, estado: 400, detalle: null, creado: tarea.actualizado_en }));
+    tablas.bots_llamadas = [...Array(600).fill("antonio"), "ideas"].map((bot) => ({ bot, metodo: "POST", ruta: `/api/bots/${bot}`, estado: 400, detalle: null, creado: tarea.actualizado_en }));
     const r = await (await pedir(leer, undefined, CLAVE_IDEAS)).json();
     expect(r.tareas.map((t: { id: string }) => t.id)).toEqual(["t-ideas"]);
     expect(r.por_agente.map((g: { agente: string }) => g.agente)).toEqual(["ideas"]);
