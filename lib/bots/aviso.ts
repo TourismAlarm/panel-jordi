@@ -18,6 +18,7 @@ export type EventoAviso =
   | { evento: "respuesta_corregida"; peticion_id: string; video_id: string; clave: string; texto: string; respuesta: string }
   | { evento: "edicion_lista"; encargo_id: string; video_id: string; version: number; estado: "listo" | "bloqueado" | "fallido" }
   | { evento: "documento_nuevo"; documento_id: string; nombre: string; mime: string | null; categoria: string; subido_en: string }
+  | { evento: "cosa_decidida"; decision: "aplazada" | "no" | "hecha"; hasta: string | null; titulo: string; enlace: string | null; tarea_ids: string[] }
   | { evento: "dia"; fecha: string }
   | { evento: "resumen_pedido"; fecha: string };
 

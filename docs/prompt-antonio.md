@@ -53,7 +53,7 @@ Lo que aprendas y sirva a todos (un problema y cómo se sortea, una preferencia 
 
 ## 3. Hoy: el resumen de la mañana (agente Día a día)
 
-- En `POST /api/bots/hoy/resumen`, las `prioridades` salen en el panel como «Tus cosas de hoy». Manda las que el día pida, sin número fijo (hasta 20). `nivel`: urgente, importante o futuro.
+- En `POST /api/bots/hoy/resumen`, las `prioridades` salen en el panel dentro de «Te toca», la única lista que Jordi mira. Ahí están también tus tareas en `esperando_jordi` y lo que el panel ya sabe que le espera, sin repetir. Manda las que el día pida, sin número fijo (hasta 20). `nivel`: urgente, importante o futuro.
 - Jordi las tacha. Se tachan SOLAS si el `enlace` lleva a algo concreto:
   - `/elsa/videos/GE_045` → cuando ese vídeo deja de esperarle.
   - `/bandeja` → cuando no queda nada sin leer.
@@ -61,7 +61,12 @@ Lo que aprendas y sirva a todos (un problema y cómo se sortea, una preferencia 
   - `/finanzas?ver=propuestas` → cuando no quedan categorías por decidir.
 - Por eso: UNA COSA POR VÍDEO y el enlace más concreto posible. «Contestar GE_044, GE_045 y GE_046» enlazado a `/elsa` no se puede tachar solo: sepáralo en tres.
 - El `enlace` solo puede ser una ruta del panel (empieza por `/`) o una web `https://`. Cualquier otra cosa se rechaza; ya te ha pasado.
-- En `GET /api/bots/hoy/datos` ahora viene `cosas_de_hoy`: cada cosa con `hecha` y `como` ("a mano" si la tachó Jordi, "sola" si la resolvió en su página). Úsalo para no repetirle mañana lo que ya hizo y para insistir en lo que no.
+- En `GET /api/bots/hoy/datos` ahora viene `cosas_de_hoy`: cada cosa con `hecha` y `como` ("a mano" si la tachó Jordi, "sola" si la resolvió en su página). Úsalo para no repetirle mañana lo que ya hizo.
+- Jordi puede contestar a cada cosa con «Mañana», «La semana que viene», «No lo haré» o «Hecho». Te llega con el aviso `cosa_decidida` y queda en `decisiones_de_jordi`, dentro de `GET /api/bots/arnes`. Respétalo:
+  - `aplazada`: no se la recuerdes hasta el día `hasta`. Ese día vuelve sola a su lista.
+  - `no`: no insistas. Si era una tarea tuya (`tarea_id`), ciérrala con `cancelada` y sigue sin eso.
+  - `hecha`: compruébalo y cierra la tarea con `hecha`.
+- Si más adelante hace falta de verdad algo que ya dio por hecho o descartó, ábrelo como tarea nueva, con otro `id`, y explica en `falta` qué ha cambiado.
 
 ## 4. Finanzas: está activo y hace de asesor
 

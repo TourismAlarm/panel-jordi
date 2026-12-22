@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Plan de mejora, fase 2: una sola lista (2026-12-22)
+- **Hoy abre con «Te toca»**: junta lo que pone Antonio, sus tareas en `esperando_jordi` y lo que espera en ELSA, Ideas, Aprende, Bandeja y Finanzas. Por urgencia y sin repetidos.
+- **Se resuelve ahí mismo**: contestar, aprobar, decir sí o no, sin salir de Hoy.
+- **«Mañana», «La semana que viene», «No lo haré» y «Hecho»** en cada cosa, con «Recuperar» para deshacerlo. Antonio lo recibe (`cosa_decidida`) y lo lee en `decisiones_de_jordi` del arnés.
+- **`/responder`**: todas las preguntas abiertas, una detrás de otra.
+- **Menú del móvil con 4 botones**: Hoy, ELSA, Finanzas y Más.
+- Migración `20261222200000_hoy_decisiones.sql`. **Hay que aplicarla antes de desplegar.**
+
 ## Plan de mejora, fase 1: arreglar lo que falla (2026-12-22)
 - **Lo publicado sale como publicado.** Apuntar una publicación pasa el vídeo a «Publicado» y cierra sus encargos abiertos. Migración `20261222180000_publicar_cierra_video.sql`, que corrige también los que se quedaron con el estado viejo.
 - **`GET /api/bots/videos?todos=1`**: todos los vídeos en una llamada. Los `429` salen en `rechazos_recientes`, dicen qué hacer y ya no cuentan para el límite.

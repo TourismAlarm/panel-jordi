@@ -98,14 +98,14 @@ Combinan piezas de `ui/` con datos reales: `TarjetaProyecto` (cuándo, dónde, c
 
 ### `components/app/` — el armazón
 
-`MarcoApp` (lateral en escritorio; cabecera y barra inferior en móvil), `NavLateral`, `NavInferior`, `Buscador`, `SubNavElsa`, `PantallaError`, `PantallaNoEncontrada`.
+`MarcoApp` (lateral en escritorio; en móvil, barra inferior con Hoy, ELSA, Finanzas y Más), `NavLateral`, `NavInferior`, `Buscador`, `SubNavElsa`, `PantallaError`, `PantallaNoEncontrada`.
 Los módulos se registran en **`config/modulos.ts`** (único sitio): de ahí salen el menú, la barra inferior y el buscador.
 
 ### Piezas por módulo
 
 | Carpeta | Qué hay |
 | ------- | ------- |
-| `components/hoy/` | `CosasDeHoy` (lo que Antonio pone para hoy; se tacha a mano o solo), `Azulejos` (un número por módulo), `ListaSenales`, `BotonResumen`. |
+| `components/hoy/` | `TeToca` (la lista única de lo que espera a Jordi, sin repetidos: la calcula `lib/hoy/te-toca.ts`), `FilaTeToca` (se abre, se resuelve, se aplaza o se descarta), `Resolver` (las piezas de cada módulo, dentro de Hoy), `Apartadas`, `Azulejos` (un número por módulo), `ListaSenales`, `BotonResumen`. |
 | `components/salud/` | `Visuales` (anillo, barras de la semana y línea de cada medida, en SVG), `GraficaMetrica` (histórico), `FormRegistro`, `AvisoMedico`. |
 | `components/finanzas/` | La app de Finanzas (React Query). En `v2/`: `HomeScreen`, `Consejos` («Lo que ve Antonio»), `Propuestas` (categorías que propone el bot), `MovementsScreen`, `DebtsScreen`. |
 | `components/proyectos/` | ELSA: `Embudo` (vídeos por etapa), `TarjetaProyecto`, `ListaPasos`, `LoQueFalta`, formularios de pedir y descartar. |
