@@ -1965,6 +1965,7 @@ export type Database = {
       videos: {
         Row: {
           actualizado_en: string
+          cabecera_guion: string | null
           carpeta_drive_id: string | null
           estado: string
           fecha_trabajo: string | null
@@ -1975,10 +1976,12 @@ export type Database = {
           por_revisar: boolean
           siguiente_paso: string | null
           sin_guion: boolean
+          tiene_guion: boolean
           titulo: string | null
         }
         Insert: {
           actualizado_en?: string
+          cabecera_guion?: never
           carpeta_drive_id?: string | null
           estado: string
           fecha_trabajo?: string | null
@@ -1989,10 +1992,12 @@ export type Database = {
           por_revisar?: boolean
           siguiente_paso?: string | null
           sin_guion?: boolean
+          tiene_guion?: never
           titulo?: string | null
         }
         Update: {
           actualizado_en?: string
+          cabecera_guion?: never
           carpeta_drive_id?: string | null
           estado?: string
           fecha_trabajo?: string | null
@@ -2003,6 +2008,7 @@ export type Database = {
           por_revisar?: boolean
           siguiente_paso?: string | null
           sin_guion?: boolean
+          tiene_guion?: never
           titulo?: string | null
         }
         Relationships: []

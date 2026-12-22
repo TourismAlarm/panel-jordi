@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Fase 4 — Comodidad (2026-12-22)
+- **T4.2** · Respuestas de un toque: una pregunta que acaba en `opciones: Sí | No | Depende` sale con botones. Todas llevan además «No lo sé, sigue sin esto» (`NO_SE`). Las opciones van en el texto de la pregunta, sin columna nueva.
+- **T4.3** · «Corregir» en una respuesta ya recogida: petición `corregir` y aviso `respuesta_corregida` a Antonio. Cuando la marca `hecha`, cambia la respuesta de la ficha. `GET /api/bots/peticiones` trae la pregunta y la respuesta de ahora.
+- **T4.4** · Lo que escribes en una respuesta y no envías se queda guardado en el móvil. Si el guionista reescribe la pregunta, el borrador viejo no sale.
+- **T4.5** · ELSA, Hoy y el arnés leen solo la cabecera de los guiones (un 87 % menos de texto). Migración `20261222100000_ficha_en_columnas.sql`: `videos.cabecera_guion` y `videos.tiene_guion`, calculadas por la base. **Hay que aplicarla antes de desplegar.**
+- **T4.6** · «Abrir la carpeta en Drive» junto a «Ya he subido todo».
+
 ## ELSA abre con «Me toca» (2026-12-21)
 - **T4.1** · La portada de ELSA (`/elsa`) enseña por defecto solo «Me toca», ordenado así: grabar hoy, grabar mañana, preguntas, revisar montaje y el resto. «Ver todo» (`?ver=todo`) añade «En marcha», «Para publicar», los hechos y los descartados; «Solo lo mío» vuelve. El embudo sigue igual.
 

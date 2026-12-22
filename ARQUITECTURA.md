@@ -33,10 +33,10 @@ Un archivo por tabla. Las pantallas nunca llaman a Supabase directamente: piden 
 
 | Archivo        | Funciones |
 | -------------- | --------- |
-| `videos.ts`    | `listarProyectos()` (vídeo + ficha sacada del guion), `listarVideos()`, `obtenerVideo(id)`, `ultimaSincronizacion(videos)` |
+| `videos.ts`    | `listarProyectos()` (vídeo + ficha sacada de `cabecera_guion`, sin pedir el guion entero), `listarVideos()`, `obtenerVideo(id)`, `ultimaSincronizacion(videos)` |
 | `preguntas.ts` | `resumenPreguntas()` (por proyecto: total, sin contestar, enviadas), `resumir(filas)`, `preguntasDeVideo(id)`, `contarEnviadas()`, `guardarRespuesta(id, texto)` |
 | `actividad.ts` | `actividadReciente()`, `actividadDeVideo(id)`, `estadoAgentes()` |
-| `peticiones.ts` | `listarPeticiones()`, `descartesPorVideo()`, `descartarProyecto()`, `pedirGuionNuevo()`, `pedirEdicionSinGuion()` (urgencia ya grabada: el PC crea el proyecto con `videos.sin_guion` y su carpeta de Drive, sin guionista), `confirmarMaterial()` / `materialDeVideo()` («Ya he subido todo»: hasta que se pulsa, el PC no procesa ni monta el material), `borrarPeticion()` (deshacer). Lo que pides al PC; él lo recoge (ver `docs/pc-peticiones.md`). |
+| `peticiones.ts` | `listarPeticiones()`, `descartesPorVideo()`, `descartarProyecto()`, `pedirGuionNuevo()`, `pedirEdicionSinGuion()` (urgencia ya grabada: el PC crea el proyecto con `videos.sin_guion` y su carpeta de Drive, sin guionista), `confirmarMaterial()` / `materialDeVideo()` («Ya he subido todo»: hasta que se pulsa, el PC no procesa ni monta el material), `pedirCorreccion()` / `correccionDePregunta()` (cambiar una respuesta ya recogida), `borrarPeticion()` (deshacer). Lo que pides al PC; él lo recoge (ver `docs/pc-peticiones.md`). |
 | `reglas.ts`    | `listarReglas()`, `contarPorDecidir()`, `agruparReglas()`, `guardarDecision(id, si/no/quitar/null)`. Lo que aprenden los agentes: ellos proponen, tú decides en **Aprende** y el PC lo escribe en `sistema/aprendido/` (ver `sistema/aprendizaje.md` en `D:\automatizaciones`). |
 | `redes.ts`     | `fotosRecientes()` (fotos diarias de Instagram, tabla `windsor_fotos`), `infoReels()` (GE, tema y duración de cada reel, `redes_reels`), `ultimoInforme()` (informe del analista, `informes_redes`). Las dos últimas las sube el PC (`subir_redes` en `sync_panel.py`). |
 | `sesion.ts`    | `usuarioActual()` |
@@ -52,9 +52,12 @@ Un archivo por tabla. Las pantallas nunca llaman a Supabase directamente: piden 
 | `estados.ts`  | Traduce estados técnicos a palabras y a un **tono** de color: `estadoVideo`, `estadoPregunta`, `estadoResultado`, `videoCerrado`, y la **fase** del proyecto (`faseVideo`: grabar · guion · montaje · hecho), que decide en qué bloque de la portada sale. Es el único sitio donde se decide qué significa cada estado. |
 | `pasos.ts`    | **Los pasos de cada proyecto en orden** (guion → preguntas → grabar/subir → montaje → revisar → publicar), calculados con los datos reales. Cada paso dice de quién es (`tuyo` · `sistema` · `pendiente` · `hecho`) y, si es tuyo, qué tocar (`accion`). No usa el texto «siguiente paso» del PC porque a veces se queda viejo. |
 | `guion.ts`    | Lee el guion: la cabecera YAML (`fichaDeGuion`: hora, lugar, camión, trabajo, datos por confirmar) y las secciones `# …` (`seccionesDeGuion`, `buscarSeccion`). |
+| `respuestas.ts` | Respuestas de un toque: `separarOpciones` (las saca del final de la pregunta) y `NO_SE`. |
+| `borrador.ts` | Lo escrito y no enviado, en `localStorage` (lo usa `hooks/usar-borrador.ts`). |
+| `drive.ts`    | `enlaceCarpeta`: la carpeta de Drive de un vídeo. |
 | `formato.ts`  | Fechas en hora de Madrid (`dia`, `diaCercano` «Hoy/Mañana», `fecha`, `hora`, `haceCuanto`, `diaRelativo`, `hoy`, `hoyLargo`), `plural` y `agruparPor`. |
 | `redes.ts`    | Cálculos de la pestaña Redes, sin Supabase (tests en `redes.test.ts`): `construirReels` (cifras de la última foto + vistas de la semana con la foto de hace ~7 días), `senales` (diagnóstico de cada reel: gancho, retención, guardados/compartidos), `conclusiones` (qué cambiar o enfocar) y `resumen` (cifras de cabecera). |
-| `acciones.ts` | Lo que la app escribe: `entrar`, `salir`, `responder`, `descartar`, `pedirGuion`, `pedirEdicion`, `deshacer`. |
+| `acciones.ts` | Lo que la app escribe: `entrar`, `salir`, `responder`, `corregirRespuesta`, `descartar`, `pedirGuion`, `pedirEdicion`, `deshacer`. |
 
 ## 3 · Piezas — `components/`
 
@@ -90,7 +93,7 @@ Los colores y medidas están en `app/globals.css` (modo claro y oscuro). Cada pi
 Combinan piezas de `ui/` con datos reales: `TarjetaProyecto` (cuándo, dónde, camión, barra de pasos, lo que falta en orden y botón del paso tuyo),
 `ListaPasos` (todos los pasos en la ficha), `LoQueFalta`, `MarcaPaso`, `FormDescartar`, `AvisoDescartado`,
 `FormPedirGuion`, `BotonDeshacer`,
-`Guion` (markdown; `lectura` para letra grande y bloques A CÁMARA / VOZ EN OFF marcados), `FormPregunta`,
+`Guion` (markdown; `lectura` para letra grande y bloques A CÁMARA / VOZ EN OFF marcados), `FormPregunta`, `CorregirRespuesta`,
 `Registro`, `ListaAgentes`.
 
 ### `components/app/` — el armazón

@@ -65,7 +65,7 @@ export async function reunirHoy(supabase: SupabaseClient<Database>, userId: stri
   const [elsa, finanzas, salud, nuevos, documentos, dia, tachadas] = await Promise.all([
     intentar(fallos, "ELSA", async () => {
       const [v, p, q, pe, rg, sy, id, gu, rv, act] = await Promise.all([
-        supabase.from("videos").select("id, titulo, estado, siguiente_paso, por_revisar, montaje_url, fecha_trabajo, sin_guion, origen, actualizado_en, guion_md").order("fecha_trabajo", { ascending: true, nullsFirst: false }),
+        supabase.from("videos").select("id, titulo, estado, siguiente_paso, por_revisar, montaje_url, fecha_trabajo, sin_guion, origen, actualizado_en, cabecera_guion, tiene_guion").order("fecha_trabajo", { ascending: true, nullsFirst: false }),
         Promise.resolve(null),
         supabase.from("preguntas").select("video_id, respondida_en, recogida_en"),
         supabase.from("peticiones").select("*").order("creada_en", { ascending: false }),
@@ -90,8 +90,8 @@ export async function reunirHoy(supabase: SupabaseClient<Database>, userId: stri
       }
       const proyectos = (v.data ?? [])
         .filter((x) => !descartados.has(x.id) && faseVideo(x.estado) !== "hecho")
-        .map(({ guion_md, ...x }) => {
-          const proy = { ...x, ficha: fichaDeGuion(guion_md), tieneGuion: !!guion_md };
+        .map(({ cabecera_guion, tiene_guion, ...x }) => {
+          const proy = { ...x, ficha: fichaDeGuion(cabecera_guion), tieneGuion: tiene_guion };
           const materialListo = peticiones.some((y) => y.video_id === x.id && y.tipo === "material_listo" && y.estado !== "fallida");
           const pasos = pasosDe({ ...proy, materialListo }, resumenP.get(x.id));
           return { id: x.id, titulo: x.titulo, fecha_trabajo: x.fecha_trabajo, pasos };
