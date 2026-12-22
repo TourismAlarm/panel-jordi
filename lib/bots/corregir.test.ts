@@ -5,10 +5,12 @@ import { POST } from "@/app/api/bots/peticiones/[id]/route";
 // Supabase falso: tablas en memoria con lo justo que usan estas dos rutas.
 type F = Record<string, unknown>;
 let tablas: Record<string, F[]> = {};
+let fallaPreguntas = false;
 function consulta(tabla: string) {
   const filtros: ((f: F) => boolean)[] = [];
   let cambio: F | null = null;
   const resultado = () => {
+    if (fallaPreguntas && tabla === "preguntas") return { data: [], error: { message: "sin conexión" }, count: 0 };
     const filas = (tablas[tabla] ?? []).filter((f) => filtros.every((x) => x(f)));
     if (cambio) filas.forEach((f) => Object.assign(f, cambio));
     return { data: filas.map((f) => ({ ...f })), error: null, count: 0 };
@@ -37,6 +39,7 @@ const cerrar = (cuerpo: F) =>
 
 beforeEach(() => {
   vi.stubEnv("BOTS_API_KEY_ANTONIO", CLAVE);
+  fallaPreguntas = false;
   tablas = {
     peticiones: [{ id: ID, tipo: "corregir", video_id: "GE_044", pregunta_id: "q1", texto: "14 metros", estado: "pendiente", recogida_en: null }],
     preguntas: [
@@ -57,6 +60,15 @@ describe("corregir una respuesta ya recogida", () => {
     expect((await cerrar({ estado: "hecha" })).status).toBe(200);
     expect(tablas.preguntas.map((q) => q.respuesta)).toEqual(["14 metros", "4 t"]);
     expect(tablas.preguntas[0].recogida_en).toBeTruthy();
+  });
+  it("si falla al cambiar la respuesta, la petición sigue abierta y repetir la llamada lo arregla", async () => {
+    fallaPreguntas = true;
+    expect((await cerrar({ estado: "hecha" })).status).toBe(500);
+    expect(tablas.peticiones[0]).toMatchObject({ estado: "procesando" });
+    fallaPreguntas = false;
+    expect((await cerrar({ estado: "hecha" })).status).toBe(200);
+    expect(tablas.peticiones[0]).toMatchObject({ estado: "hecha" });
+    expect(tablas.preguntas[0].respuesta).toBe("14 metros");
   });
   it("en marcha o fallida: la respuesta sigue como estaba", async () => {
     expect((await cerrar({ estado: "procesando" })).status).toBe(200);
