@@ -80,7 +80,8 @@ export async function recuperarCosa(claves: string[], marcas: string[]): Promise
   const fallo = (que: string, e: { message: string }) => (console.error(`Te toca · ${que}:`, e.message), false);
 
   // Lo que decidiste de un toque se guardó con la misma hora: se recupera entero, con las notas de Antonio que iban dentro.
-  const suyas = claves.length ? await db.from("hoy_decisiones").select("creado").eq("user_id", id).in("clave", claves) : { data: [], error: null };
+  // Manda la primera clave, la de la cosa: una tarea que decidiste otro día y ahora sale junto a ella se queda como estaba.
+  const suyas = claves.length ? await db.from("hoy_decisiones").select("creado").eq("user_id", id).eq("clave", claves[0]) : { data: [], error: null };
   if (suyas.error) return fallo("recuperar", suyas.error);
   const creados = [...new Set(suyas.data.map((d) => d.creado))];
   const guardadas = creados.length ? await db.from("hoy_decisiones").select("clave, decision").eq("user_id", id).in("creado", creados) : { data: [], error: null };
