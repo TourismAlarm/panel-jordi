@@ -83,11 +83,13 @@ describe("Te toca: lo que ya has decidido", () => {
     expect(lista({ tareas: [{ id: "x", titulo: "X", falta: null, enlace: null }], decisiones: no("tarea:x") }).cosas).toEqual([]);
   });
   it("una tarea que Antonio ya cerró se puede recuperar, y si iba con un vídeo, con él", () => {
-    const d = (clave: string) => ({ clave, decision: "no", hasta: null, titulo: "Vídeo GE_901" });
+    const d = (clave: string, creado = "2026-12-22T10:00:00Z") => ({ clave, decision: "no", hasta: null, titulo: "Vídeo GE_901", creado });
     const cerradas = [{ id: "x", titulo: "Guion" }];
     expect(lista({ cerradas, decisiones: [d("tarea:x")] }).apartadas).toMatchObject([{ claves: ["tarea:x"], motivo: "no" }]);
     expect(lista({ cerradas }).apartadas).toEqual([]);
-    expect(lista({ senales, cerradas, decisiones: [d("video:GE_901:preguntas"), d("tarea:x")] }).apartadas).toMatchObject([{ claves: ["video:GE_901:preguntas", "tarea:x"] }]);
+    expect(lista({ senales, cerradas, decisiones: [d("video:GE_901:preguntas"), d("tarea:x")] }).apartadas).toMatchObject([{ claves: ["video:GE_901:preguntas"] }]);
+    // Mismo título, otro toque: son dos cosas.
+    expect(lista({ senales, cerradas, decisiones: [d("video:GE_901:preguntas"), d("tarea:x", "2026-12-21T10:00:00Z")] }).apartadas).toHaveLength(2);
   });
   it("lo tachado a mano se puede recuperar", () => {
     const r = lista({ prioridades: [{ texto: "Llamar al gestor" }], marcas: { "texto:llamar al gestor": true } });

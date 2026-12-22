@@ -19,6 +19,7 @@ describe("lo que Antonio lee de «Te toca»", () => {
         fila("tarea:guion-1", "no", null, "2026-12-20T10:00:00Z"),
         fila("bandeja", "aplazada", "2026-12-23", "2026-12-21T10:00:00Z"),
         fila("doc-1", "aplazada", "2026-12-22", "2026-12-21T10:00:00Z"), // ya ha vuelto
+        fila("texto:llamar", "no", null, "2026-12-01T10:00:00Z"), // caducada: en el panel ya puede volver
         fila("tarea:vieja", "hecha", null, "2026-11-01T10:00:00Z"),
       ]),
       "u",

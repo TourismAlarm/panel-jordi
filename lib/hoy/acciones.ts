@@ -58,7 +58,7 @@ export async function decidirCosa(c: { claves: string[]; marcas: string[]; titul
   const titulo = c.titulo.slice(0, 1000);
   const enlace = typeof c.enlace === "string" && c.enlace.length <= 1000 && enlaceValido(c.enlace) ? c.enlace : null;
   if (claves.length) {
-    const creado = new Date().toISOString();
+    const creado = new Date().toISOString(); // la misma en todas: así se recuperan juntas
     const { error } = await supabaseAdmin().from("hoy_decisiones").upsert(claves.map((clave) => ({ user_id: id, clave, decision, hasta, titulo, enlace, creado })), { onConflict: "user_id,clave" });
     if (error) {
       console.error("Te toca · decidir:", error.message);
@@ -76,24 +76,29 @@ export async function decidirCosa(c: { claves: string[]; marcas: string[]; titul
 export async function recuperarCosa(claves: string[], marcas: string[]): Promise<boolean> {
   const id = await idDeJordi();
   if (!id || !listaDeClaves(claves) || !listaDeClaves(marcas)) return false;
-  // Primero lo tachado y al final la decisión: si algo falla a medias, la cosa sigue apartada y se puede repetir.
-  if (!(await marcar(id, marcas, false))) return false;
-  const tareas = claves.filter((k) => k.startsWith("tarea:")).map((k) => k.slice(6));
-  if (tareas.length) {
-    // Si Antonio ya la había cerrado, vuelve a esperarte.
-    const { error } = await supabaseAdmin().from("arnes_tareas").update({ estado: "esperando_jordi", cerrada_en: null, actualizado_en: new Date().toISOString() }).eq("user_id", id).in("id", tareas).in("estado", ["hecha", "cancelada"]);
-    if (error) {
-      console.error("Te toca · reabrir:", error.message);
-      return false;
-    }
+  const db = supabaseAdmin();
+  const fallo = (que: string, e: { message: string }) => (console.error(`Te toca · ${que}:`, e.message), false);
+
+  // Lo que decidiste de un toque se guardó con la misma hora: se recupera entero, con las notas de Antonio que iban dentro.
+  const suyas = claves.length ? await db.from("hoy_decisiones").select("creado").eq("user_id", id).in("clave", claves) : { data: [], error: null };
+  if (suyas.error) return fallo("recuperar", suyas.error);
+  const creados = [...new Set(suyas.data.map((d) => d.creado))];
+  const guardadas = creados.length ? await db.from("hoy_decisiones").select("clave, decision").eq("user_id", id).in("creado", creados) : { data: [], error: null };
+  if (guardadas.error) return fallo("recuperar", guardadas.error);
+
+  // Las decisiones se borran al final: si algo falla a medias, la cosa sigue apartada y se puede repetir.
+  if (!claves.length || guardadas.data.some((d) => d.decision === "hecha")) {
+    if (!(await marcar(id, marcas, false))) return false;
   }
-  const todas = [...new Set([...claves, ...marcas])];
-  if (todas.length) {
-    const { error } = await supabaseAdmin().from("hoy_decisiones").delete().eq("user_id", id).in("clave", todas);
-    if (error) {
-      console.error("Te toca · recuperar:", error.message);
-      return false;
-    }
+  // Lo descartado o hecho que Antonio ya había cerrado vuelve a esperarte. Lo aplazado que cerró él, no.
+  const tareas = guardadas.data.filter((d) => d.decision !== "aplazada" && d.clave.startsWith("tarea:")).map((d) => d.clave.slice(6));
+  if (tareas.length) {
+    const { error } = await db.from("arnes_tareas").update({ estado: "esperando_jordi", cerrada_en: null, actualizado_en: new Date().toISOString() }).eq("user_id", id).in("id", tareas).in("estado", ["hecha", "cancelada"]);
+    if (error) return fallo("reabrir", error);
+  }
+  if (creados.length) {
+    const { error } = await db.from("hoy_decisiones").delete().eq("user_id", id).in("creado", creados);
+    if (error) return fallo("recuperar", error);
   }
   revalidatePath("/");
   revalidatePath("/responder");

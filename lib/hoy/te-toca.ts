@@ -26,7 +26,7 @@ export type Cosa = {
   puedeHecho: boolean; // el panel no puede saber si está hecho: lo dices tú
 };
 
-export type Apartada = { claves: string[]; marcas: string[]; titulo: string; motivo: "aplazada" | "no" | "hecha"; hasta: string | null };
+export type Apartada = { claves: string[]; marcas: string[]; titulo: string; motivo: "aplazada" | "no" | "hecha"; hasta: string | null; creado?: string };
 
 const RANGO = { urgente: 0, hoy: 1, saber: 2 } as const;
 const ACCION_DE_PASO: Record<string, Accion> = { preguntas: "preguntas", grabar: "material", subir: "material", revisar: "montaje" };
@@ -134,7 +134,7 @@ export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Priorida
     // Lo del panel lo decide su clave; en lo de Antonio, si hay varias tareas de lo mismo, tienen que estar decididas todas.
     const suyas = delPanel.has(grupo) ? c.claves.slice(0, 1) : c.claves;
     const d = suyas.every(decision) ? decision(suyas[0]) : undefined;
-    if (d) apartadas.push({ claves: c.claves, marcas: c.marcas, titulo: c.titulo, motivo: d.decision as Apartada["motivo"], hasta: d.hasta });
+    if (d) apartadas.push({ claves: c.claves, marcas: c.marcas, titulo: c.titulo, motivo: d.decision as Apartada["motivo"], hasta: d.hasta, creado: d.creado });
     else cosas.push({ ...c, notas: [...new Set(c.notas)] });
   }
   // Lo que diste por hecho o descartaste y Antonio ya ha cerrado: sigue aquí para poder recuperarlo.
@@ -142,10 +142,9 @@ export function juntar(p: { hoy: string; senales: Senal[]; prioridades: Priorida
     const clave = `tarea:${t.id}`;
     const d = decision(clave);
     if (!d || d.decision === "aplazada") continue;
-    const titulo = d.titulo ?? t.titulo;
-    const junta = apartadas.find((a) => a.titulo === titulo && a.motivo === d.decision);
-    if (junta) junta.claves.push(clave);
-    else apartadas.push({ claves: [clave], marcas: [], titulo, motivo: d.decision as Apartada["motivo"], hasta: null });
+    // Si iba dentro de otra cosa que ya está en la lista (se decidieron de un toque), se recupera con ella.
+    if (d.creado && apartadas.some((a) => a.creado === d.creado)) continue;
+    apartadas.push({ claves: [clave], marcas: [], titulo: d.titulo ?? t.titulo, motivo: d.decision as Apartada["motivo"], hasta: null, creado: d.creado });
   }
   return { cosas: cosas.sort((a, b) => a.rango - b.rango), luego, apartadas };
 }
