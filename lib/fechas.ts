@@ -50,3 +50,8 @@ export function inicioDiaMadrid(iso: string): string {
   const tanteo = new Date(`${iso}T00:00:00${offsetEn(new Date(`${iso}T12:00:00Z`))}`);
   return `${iso}T00:00:00${offsetEn(tanteo)}`;
 }
+
+// Ese día a esa hora («07:30») en Madrid. Vale para horas de día: el cambio de hora es de madrugada.
+export function instanteMadrid(iso: string, hora: string): number {
+  return new Date(`${iso}T${hora}:00${offsetEn(new Date(`${iso}T12:00:00Z`))}`).getTime();
+}

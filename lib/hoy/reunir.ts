@@ -14,7 +14,7 @@ import type { Abierto } from "./prioridades";
 import { leerTachadas } from "./tachadas";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/tipos";
-import { masReciente, senalesAgenda, senalesBandeja, senalesDocumentos, senalesElsa, senalesFinanzas, senalesSalud, ordenar, type Correo, type Evento, type Senal } from "./senales";
+import { masReciente, senalesAgenda, senalesBandeja, senalesConexiones, senalesDocumentos, senalesElsa, senalesFinanzas, senalesSalud, sinRepetir, ordenar, type Correo, type Evento, type Senal } from "./senales";
 
 export type Foto = {
   fecha: string;
@@ -62,7 +62,7 @@ export async function reunirHoy(supabase: SupabaseClient<Database>, userId: stri
   // fin_* aún no está en los tipos generados. Los enlaces bancarios solo los lee el servidor (service_role), siempre filtrando por user_id.
   const sinTipos = supabaseAdmin() as unknown as SupabaseClient;
 
-  const [elsa, finanzas, salud, nuevos, documentos, dia, tachadas] = await Promise.all([
+  const [elsa, finanzas, salud, nuevos, documentos, dia, tachadas, conexiones] = await Promise.all([
     intentar(fallos, "ELSA", async () => {
       const [v, p, q, pe, rg, sy, id, gu, rv, act] = await Promise.all([
         supabase.from("videos").select("id, titulo, estado, siguiente_paso, por_revisar, montaje_url, fecha_trabajo, sin_guion, origen, actualizado_en, cabecera_guion, tiene_guion").order("fecha_trabajo", { ascending: true, nullsFirst: false }),
@@ -162,18 +162,25 @@ export async function reunirHoy(supabase: SupabaseClient<Database>, userId: stri
 
     // Lo tachado a mano los días anteriores: si Antonio vuelve a poner la misma cosa, sale ya hecha.
     intentar(fallos, "Lo tachado otros días", () => leerTachadas(supabase, userId, hoy)),
+
+    intentar(fallos, "Conexiones", async () => {
+      const { data, error } = await supabase.from("conexiones_estado").select("id, nombre").eq("user_id", userId).eq("estado", "caida").eq("silenciada", false);
+      if (error) throw new Error(error.message);
+      return senalesConexiones(data ?? []);
+    }),
   ]);
   const eventos: Evento[] = leerEventos(dia?.agenda);
   const correos: Correo[] = leerCorreos(dia?.correos);
 
-  const senales = ordenar([
+  const senales = ordenar(sinRepetir([
+    ...(conexiones ?? []),
     ...(elsa?.senales ?? []),
     ...(finanzas?.senales ?? []),
     ...(salud?.senales ?? []),
     ...(nuevos?.senales ?? []),
     ...(documentos?.senales ?? []),
     ...senalesAgenda(eventos, hora),
-  ]);
+  ]));
   return {
     fecha: hoy,
     senales,

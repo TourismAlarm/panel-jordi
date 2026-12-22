@@ -36,9 +36,10 @@ MIENTRAS TRABAJAS, cada encargo que dure más de un turno es una tarea:
   {"id":"guion-ge045","titulo":"Guion de GE_045","agente":"guionista","estado":"esperando_agente","paso_actual":"Jordi ha contestado las preguntas","falta":"Que el Guionista las pase al guion","enlace":"/elsa/videos/GE_045","actualizado_en":"2026-11-11T09:00:00+01:00"}
 
 - `agente`: antonio, guionista, editor, analista, ideas, dia, salud, documentos, finanzas, revisor.
-- `estado`: en_curso, esperando_agente, esperando_jordi, hecha, cancelada.
+- `estado`: en_curso, esperando_agente, esperando_jordi, esperando_claude, hecha, cancelada.
 - Mientras esté abierta, `paso_actual`, `falta` y `enlace` son obligatorios. El enlace lleva a donde se comprueba: una ruta del panel, una web https o el chat del agente.
 - Cuando algo depende de Jordi, ponla en `esperando_jordi`: le sale arriba.
+- Si lo que falta es un cambio en el código del panel (un filtro que se equivoca, una ruta que no existe), ponla en `esperando_claude`, no en `esperando_jordi`: la hace Claude Code. En `falta`, di qué hay que cambiar y pon un ejemplo de lo que falla. No hace falta tocarla cada 24 h.
 - Actualízala al menos cada 24 h aunque siga igual; si no, sale en rojo.
 - Al terminar, ciérrala con `hecha` o `cancelada`. No la dejes abierta.
 

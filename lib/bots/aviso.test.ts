@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cabeceraAviso, cuerpoAviso, enviarAviso } from "./aviso";
 
+const llegados: Record<string, unknown>[] = [];
 const apuntado: { bot: string; tarea: string; resultado: string; nota: string }[] = [];
+vi.mock("@/lib/datos/dueno", () => ({ duenoId: async () => "jordi" }));
 vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     from: () => ({
+      upsert: async (fila: Record<string, unknown>) => {
+        llegados.push(fila);
+        return { error: null };
+      },
       insert: async (fila: (typeof apuntado)[number]) => {
         apuntado.push(fila);
         return { error: null };
@@ -17,6 +23,7 @@ const evento = { evento: "material_listo", video_id: "GE_050", peticion_id: "000
 
 beforeEach(() => {
   apuntado.length = 0;
+  llegados.length = 0;
   vi.stubEnv("GROKBOT_WEBHOOK_URL", "https://hook.example/antonio");
   vi.stubEnv("GROKBOT_WEBHOOK_KEY", "clave-de-prueba");
   vi.stubEnv("GROKBOT_WEBHOOK_HEADER", "");
@@ -36,6 +43,7 @@ describe("aviso a Antonio", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer clave-de-prueba");
     expect(JSON.parse(init.body as string)).toMatchObject({ evento: "material_listo", video_id: "GE_050", panel: "https://panel-jordi.vercel.app" });
     expect(apuntado).toEqual([]);
+    expect(llegados[0]).toMatchObject({ user_id: "jordi", id: "avisos" }); // «Conexiones» sabe que los avisos van
   });
   it("un webhook caído no lanza y queda en la actividad, sin la clave", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("clave-de-prueba rechazada"); }));
@@ -47,6 +55,7 @@ describe("aviso a Antonio", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
     await enviarAviso(evento);
     expect(apuntado[0].nota).toContain("500");
+    expect(llegados).toEqual([]);
   });
   it("sin variables no llama a nadie y lo apunta", async () => {
     vi.stubEnv("GROKBOT_WEBHOOK_URL", "");

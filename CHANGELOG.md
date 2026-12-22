@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Plan de mejora, fase 3: saber qué ha caído (2026-12-22)
+- **Pantalla «Conexiones»** (`/conexiones`): Antonio, los avisos que recibe, el PC, Garmin, cada banco, el Editor y el correo. Cada una dice su última señal y, si ha caído, qué hacer. «No me avises de esta» para lo que ya no uses.
+- **Un correo cuando algo cae y otro cuando vuelve**, sin repetir (T3.2). El silencio de Antonio y del PC solo cuenta de 7:30 a 20:30, para no avisar cada noche. Necesita `RESEND_API_KEY`; sin ella todo lo demás funciona igual.
+- **Lo caído sale en «Te toca»** de Hoy, con enlace a cómo arreglarlo.
+- **Estado `esperando_claude`** en las tareas de Antonio: los cambios en el código del panel salen aparte en `/antonio` y ya no cuentan como trabajo de Jordi.
+- **Un banco que falla se puede reconectar** desde Ajustes de Finanzas; antes el botón solo salía al caducar el permiso.
+- Migración `20261222230000_conexiones.sql`. **Hay que aplicarla antes de desplegar.**
+
 ## Plan de mejora, fase 2: una sola lista (2026-12-22)
 - **Hoy abre con «Te toca»**: junta lo que pone Antonio, sus tareas en `esperando_jordi` y lo que espera en ELSA, Ideas, Aprende, Bandeja y Finanzas. Por urgencia y sin repetidos.
 - **Se resuelve ahí mismo**: contestar, aprobar, decir sí o no, sin salir de Hoy.

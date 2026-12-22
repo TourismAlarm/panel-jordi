@@ -200,6 +200,48 @@ export type Database = {
         }
         Relationships: []
       }
+      conexiones_estado: {
+        Row: {
+          avisada: string
+          desde: string | null
+          estado: string
+          id: string
+          nombre: string
+          revisado_en: string | null
+          silenciada: boolean
+          ultimo_fallo: string | null
+          ultimo_fallo_en: string | null
+          ultimo_ok: string | null
+          user_id: string
+        }
+        Insert: {
+          avisada?: string
+          desde?: string | null
+          estado?: string
+          id: string
+          nombre?: string
+          revisado_en?: string | null
+          silenciada?: boolean
+          ultimo_fallo?: string | null
+          ultimo_fallo_en?: string | null
+          ultimo_ok?: string | null
+          user_id: string
+        }
+        Update: {
+          avisada?: string
+          desde?: string | null
+          estado?: string
+          id?: string
+          nombre?: string
+          revisado_en?: string | null
+          silenciada?: boolean
+          ultimo_fallo?: string | null
+          ultimo_fallo_en?: string | null
+          ultimo_ok?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       contadores: {
         Row: {
           nombre: string

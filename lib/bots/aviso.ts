@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { duenoId } from "@/lib/datos/dueno";
 import { tacharDatos } from "./limpieza";
 
 // Avisa a Antonio al momento de lo que decide Jordi. Dispara y olvida: el clic nunca depende de esto.
@@ -24,6 +25,7 @@ export type EventoAviso =
 
 const PANEL = "https://panel-jordi.vercel.app";
 const ESPERA_MS = 5000;
+export const TAREA_AVISO = "Aviso del panel: "; // así empieza la tarea de cada fallo en actividad_bots
 
 const limpio = (v: string | undefined) => v?.trim().replace(/^["']|["']$/g, "").trim() || null;
 
@@ -48,12 +50,22 @@ async function apuntarFallo(evento: string, inicio: Date, nota: string) {
   try {
     const { error } = await supabaseAdmin().from("actividad_bots").insert({
       bot: "antonio",
-      tarea: `Aviso del panel: ${evento}`,
+      tarea: `${TAREA_AVISO}${evento}`,
       inicio: inicio.toISOString(),
       fin: new Date().toISOString(),
       resultado: "fallo",
       nota,
     });
+    if (error) console.error("Bots · aviso:", error.message);
+  } catch (e) {
+    console.error("Bots · aviso:", e);
+  }
+}
+
+// El último que llegó, para que «Conexiones» sepa si los avisos van (lib/conexiones/estado.ts).
+async function apuntarOk() {
+  try {
+    const { error } = await supabaseAdmin().from("conexiones_estado").upsert({ user_id: await duenoId(), id: "avisos", nombre: "Avisos a Antonio", ultimo_ok: new Date().toISOString() }, { onConflict: "user_id,id" });
     if (error) console.error("Bots · aviso:", error.message);
   } catch (e) {
     console.error("Bots · aviso:", e);
@@ -78,7 +90,8 @@ export async function enviarAviso(e: EventoAviso): Promise<boolean> {
       body: JSON.stringify(cuerpoAviso(e, inicio)),
       signal: AbortSignal.timeout(ESPERA_MS),
     });
-    if (!r.ok) await apuntarFallo(e.evento, inicio, `El webhook respondió ${r.status}`);
+    if (r.ok) await apuntarOk();
+    else await apuntarFallo(e.evento, inicio, `El webhook respondió ${r.status}`);
     return r.ok;
   } catch (error) {
     await apuntarFallo(e.evento, inicio, error instanceof Error && error.name === "TimeoutError" ? "El webhook no respondió en 5 s" : "No se pudo llamar al webhook");

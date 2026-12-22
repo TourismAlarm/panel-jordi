@@ -3,8 +3,8 @@
 import { diasHasta, inicioDiaMadrid } from "@/lib/fechas";
 import { AGENTE_DE_BOT, AGENTES, enlaceChat, nombreAgente, type AgenteArnes } from "./agentes";
 
-export type Quien = "agente" | "antonio" | "jordi";
-export const ESTADOS_ABIERTOS = ["en_curso", "esperando_agente", "esperando_jordi"] as const;
+export type Quien = "agente" | "antonio" | "jordi" | "claude"; // claude = Claude Code, que hace los cambios en el código del panel
+export const ESTADOS_ABIERTOS = ["en_curso", "esperando_agente", "esperando_jordi", "esperando_claude"] as const;
 export const ESTADOS_CERRADOS = ["hecha", "cancelada"] as const;
 export type EstadoTarea = (typeof ESTADOS_ABIERTOS)[number] | (typeof ESTADOS_CERRADOS)[number];
 
@@ -26,14 +26,16 @@ export type TareaVista = TareaFila & { quien: Quien; sin_tocar_24h: boolean };
 
 export function quienDeTarea(t: Pick<TareaFila, "agente" | "estado">): Quien {
   if (t.estado === "esperando_jordi") return "jordi";
+  if (t.estado === "esperando_claude") return "claude";
   return t.agente === "antonio" ? "antonio" : "agente";
 }
 
+// Una para Claude Code puede esperar días: Antonio no tiene que tocarla cada 24 h.
 // Lo que te espera a ti, arriba; después, lo más viejo. Hecha o cancelada: fuera.
 export function tareasAbiertas(filas: TareaFila[], ahora: number): TareaVista[] {
   return filas
     .filter((t) => (ESTADOS_ABIERTOS as readonly string[]).includes(t.estado))
-    .map((t) => ({ ...t, quien: quienDeTarea(t), sin_tocar_24h: ahora - new Date(t.actualizado_en).getTime() > DIA_MS }))
+    .map((t) => ({ ...t, quien: quienDeTarea(t), sin_tocar_24h: t.estado !== "esperando_claude" && ahora - new Date(t.actualizado_en).getTime() > DIA_MS }))
     .sort((a, b) => Number(b.quien === "jordi") - Number(a.quien === "jordi") || a.actualizado_en.localeCompare(b.actualizado_en));
 }
 
@@ -249,7 +251,7 @@ export function porAgente(pendientes: Pendiente[], tareas: TareaVista[]): GrupoA
       nombre: nombreAgente(a.id),
       chat: enlaceChat(a.id),
       congelado,
-      a_medias: tareas.filter((t) => t.agente === a.id).length,
+      a_medias: tareas.filter((t) => t.agente === a.id && t.quien !== "claude").length,
       pendientes: congelado ? [] : ordenarPendientes(pendientes.filter((p) => p.agente === a.id)),
     };
   });

@@ -402,10 +402,10 @@ curl -X POST https://panel-jordi.vercel.app/api/bots/arnes/tareas \
 ```
 
 - `agente`: `antonio` · `guionista` · `editor` · `analista` · `ideas` · `dia` · `salud` · `documentos` · `finanzas` · `revisor`.
-- `estado`: `en_curso` (le toca al agente; si el agente es `antonio`, a Antonio) · `esperando_agente` · `esperando_jordi` (le toca a Jordi y sale arriba) · `hecha` · `cancelada`.
+- `estado`: `en_curso` (le toca al agente; si el agente es `antonio`, a Antonio) · `esperando_agente` · `esperando_jordi` (le toca a Jordi y sale arriba) · `esperando_claude` (un cambio en el código del panel: lo hace Claude Code, no sale como trabajo de Jordi) · `hecha` · `cancelada`.
 - Mientras esté abierta, `paso_actual`, `falta` y `enlace` son obligatorios. El `enlace` lleva a donde se comprueba: una ruta del panel (`/elsa/videos/GE_031`, `/salud`, `/documentos/<id>`), una web `https://…` o el chat del agente (`grokbot://app/v1/agent?id=<id>`).
 - Para cerrarla basta con `id`, `titulo`, `agente`, `estado` (`hecha` o `cancelada`) y `actualizado_en`. Sale de la vista y no se borra.
-- Una tarea con `actualizado_en` de hace más de 24 h sale en rojo: actualízala aunque solo sea para decir que sigue igual.
+- Una tarea con `actualizado_en` de hace más de 24 h sale en rojo: actualízala aunque solo sea para decir que sigue igual. Las de `esperando_claude`, no: pueden esperar días.
 
 Responde `{"ok":true,"id":"guion-ge031","abierta":true}`.
 

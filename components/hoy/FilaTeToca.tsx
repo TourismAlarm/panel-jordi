@@ -8,6 +8,7 @@ import type { Cosa } from "@/lib/hoy/te-toca";
 import { cn } from "@/lib/utils";
 
 const ROTULO: Record<Cosa["modulo"], string> = { documentos: "Documentos", elsa: "ELSA", finanzas: "Finanzas", salud: "Salud", agenda: "Agenda", correo: "Correo", sistema: "Bandeja", antonio: "Antonio" };
+const rotulo = (c: Cosa) => (c.claves[0]?.startsWith("conexion-") ? "Conexiones" : ROTULO[c.modulo]);
 const COLOR: Partial<Record<Cosa["modulo"], string>> = { salud: "var(--mod-salud)", finanzas: "var(--mod-finanzas)", elsa: "var(--mod-elsa)", documentos: "var(--mod-documentos)" };
 
 // Una cosa que te toca: al tocarla se abre y se resuelve ahí mismo (children: las preguntas, el montaje, las ideas…).
@@ -34,7 +35,7 @@ export function FilaTeToca({ cosa, children }: { cosa: Cosa; children?: ReactNod
       <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)} className="flex min-h-16 w-full items-center gap-3 px-0 py-3 text-left">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
-            <span style={COLOR[cosa.modulo] ? { color: COLOR[cosa.modulo] } : undefined}>{ROTULO[cosa.modulo]}</span>
+            <span style={COLOR[cosa.modulo] ? { color: COLOR[cosa.modulo] } : undefined}>{rotulo(cosa)}</span>
             {cosa.rango === 0 && <span className="rounded-full bg-destructive px-2 text-xs text-white">Urgente</span>}
           </span>
           <span className={cn("block text-lg font-semibold leading-snug", !abierta && "line-clamp-2")}>{cosa.titulo}</span>

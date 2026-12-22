@@ -184,3 +184,17 @@ describe("lo tachado a mano, con clave estable", () => {
     expect(estadoCosas([{ texto: "Bandeja", enlace: "/bandeja" }], {}, { videos: [], bandeja: 0, documentos: [] }, { fecha: "2026-11-23" })[0]).toMatchObject({ hecha: true, como: "sola", hecha_el: null });
   });
 });
+
+import { senalesConexiones, sinRepetir } from "./senales";
+
+describe("conexiones caídas", () => {
+  it("salen en Hoy, menos los bancos, que ya salen en Finanzas", () => {
+    const s = senalesConexiones([{ id: "antonio", nombre: "Antonio" }, { id: "banco:1", nombre: "Banco X" }]);
+    expect(s).toMatchObject([{ id: "conexion-antonio", titulo: "Antonio: conexión caída", href: "/conexiones" }]);
+  });
+  it("quitan la señal general que decía lo mismo", () => {
+    const senal = (id: string) => ({ id, modulo: "sistema" as const, nivel: "hoy" as const, titulo: id });
+    expect(sinRepetir([senal("conexion-antonio"), senal("elsa-sin-senal"), senal("sal-viejo")]).map((x) => x.id)).toEqual(["conexion-antonio", "sal-viejo"]);
+    expect(sinRepetir([senal("elsa-sin-senal")])).toHaveLength(1);
+  });
+});

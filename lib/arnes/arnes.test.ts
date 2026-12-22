@@ -144,6 +144,13 @@ describe("una tarea hecha desaparece de la vista", () => {
     expect(v.map((t) => t.sin_tocar_24h)).toEqual([false, true, false]);
     expect(v[0].quien).toBe("jordi");
   });
+  it("un cambio de código es para Claude Code: ni te espera a ti ni se pone en rojo", () => {
+    const f: TareaFila = { id: "c", titulo: "c", agente: "antonio", estado: "esperando_claude", paso_actual: null, falta: null, enlace: null, empezada_en: "2026-11-01T08:00:00Z", actualizado_en: "2026-11-01T08:00:00Z" };
+    const v = tareasAbiertas([f], new Date("2026-11-10T12:00:00Z").getTime());
+    expect(v[0]).toMatchObject({ quien: "claude", sin_tocar_24h: false });
+    expect(porAgente([], v).find((g) => g.agente === "antonio")?.a_medias).toBe(0);
+    expect(TareaIn.safeParse({ ...tarea, estado: "esperando_claude" }).success).toBe(true);
+  });
 });
 
 describe("pendientes calculados", () => {

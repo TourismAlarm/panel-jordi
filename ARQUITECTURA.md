@@ -128,10 +128,11 @@ app/
     salud/                hoy · historico/ · registrar/
     elsa/                 proyectos (embudo + te toca) · ideas/ · redes/ · aprendizaje/ · actividad/ · videos/[id]/ · nuevo/ · piezas/
     documentos/           archivo con vencimientos · nuevo/ · [id]/
+    conexiones/           qué va, qué ha caído y cómo arreglarlo
     bandeja/, ajustes/
   api/
     bots/                 la única puerta de los bots (clave + permiso + límite + registro): ver docs/bots-api.md
-    cron/                 lo que lanza Vercel cada mañana (bancos y resumen sencillo), con CRON_SECRET
+    cron/                 lo que lanza Vercel, con CRON_SECRET: bancos y resumen sencillo cada mañana, y conexiones cada hora de día
     finanzas/, google/    lo que llama el navegador con la sesión de Jordi
 proxy.ts                  sin sesión → /login · otro correo → /acceso-denegado · /api/bots y /api/cron validan su propia clave
 ```
@@ -146,6 +147,7 @@ El estado no se apunta dos veces: se calcula de donde vive.
 - **Hoy lee de todos**: `lib/hoy/reunir.ts` junta ELSA, Finanzas, Salud, Documentos, Bandeja y la fila del día (resumen, agenda y correo que publica Antonio). `lib/hoy/senales.ts` lo convierte en «Urgente / Para hoy / Para saber».
 - **Una cosa de hoy se tacha sola** si su enlace lleva a algo concreto que ya está resuelto (`resueltaSola` en `lib/hoy/prioridades.ts`): un vídeo, la bandeja, un documento, las propuestas de categoría.
 - **Los pasos de un vídeo** se calculan en `lib/pasos.ts` con sus datos reales; de ahí salen el embudo de ELSA, «Te toca» y lo que Hoy enseña.
+- **Saber si algo ha caído** está en `lib/conexiones/`: `estado.ts` decide (lógica pura, con los límites de cada conexión), `leer.ts` junta los datos y `revisar.ts` es lo que hace el cron: guarda el estado en `conexiones_estado` y escribe el correo. Hoy enseña lo caído a partir de esa tabla.
 - **Lo que decides llega a Antonio al momento** por el webhook (`lib/bots/aviso.ts`); su rutina de cada hora es la red de seguridad.
 
 ## Recetas
