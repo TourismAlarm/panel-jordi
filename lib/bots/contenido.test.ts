@@ -45,6 +45,13 @@ describe("datos de clientes", () => {
     expect(datosDeCliente("Grúa de 40 toneladas sube un jacuzzi a un ático en 30 segundos")).toEqual([]);
     expect(datosDeCliente("El reel tuvo 120000 visitas en 2026")).toEqual([]);
   });
+  it("un nombre de archivo de la cámara no es un teléfono, pero un teléfono con extensión sí", () => {
+    expect(datosDeCliente("816025914.136405_34141794333120.mp4")).toEqual([]);
+    expect(datosDeCliente("Nuevos/816025914.136405_34141794333120.MP4 y otro")).toEqual([]);
+    expect(datosDeCliente("612345678.mp4")).toContain("teléfono");
+    expect(datosDeCliente("0034 612 345 678.mp4")).toContain("teléfono");
+    expect(datosDeCliente("816025914.136405_34141794333120.mp4 llama al 612345678")).toContain("teléfono");
+  });
   it("no mira los enlaces y dice en qué campo está", () => {
     expect(revisarDatos({ referencias: ["https://www.tiktok.com/@a/video/612345678901"] })).toEqual([]);
     expect(revisarDatos({ planos: ["ok", "tel 612345678"] })).toEqual([{ campo: "planos[1]", datos: ["teléfono"] }]);
