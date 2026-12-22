@@ -8,7 +8,7 @@ let llamadasPrevias = 0;
 vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     from: () => ({
-      select: () => ({ eq: () => ({ gte: async () => ({ count: llamadasPrevias, error: null }) }) }),
+      select: () => ({ eq: () => ({ neq: () => ({ gte: async () => ({ count: llamadasPrevias, error: null }) }) }) }),
       insert: async (fila: { bot: string; estado: number; ruta: string }) => {
         log.push(fila);
         return { error: null };

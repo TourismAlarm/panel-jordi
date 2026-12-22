@@ -14,11 +14,11 @@ export type Rechazo = { metodo: string; ruta: string; estado: number; por_que: s
 // Los ids de la ruta se quitan para que el mismo error en dos vídeos cuente como uno.
 const sinIds = (ruta: string) => ruta.replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}(?=\/|$)/gi, "/{id}").replace(/\/GE_\d+(?=\/|$)/g, "/{video}");
 
-// Agrupa los rechazos iguales: lo que más se repite, primero. El 429 (ir demasiado rápido) no es un error de contenido y no cuenta.
+// Agrupa los rechazos iguales: lo que más se repite, primero. El 429 (ir demasiado rápido) también sale: si no, nadie se entera.
 export function agruparRechazos(llamadas: Llamada[], max = 15): Rechazo[] {
   const grupos = new Map<string, Rechazo>();
   for (const l of llamadas) {
-    if (l.estado < 400 || l.estado === 429) continue;
+    if (l.estado < 400) continue;
     const ruta = sinIds(l.ruta);
     const clave = `${l.metodo} ${ruta} ${l.estado} ${l.detalle ?? ""}`;
     const g = grupos.get(clave);

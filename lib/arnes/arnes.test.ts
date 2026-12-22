@@ -14,6 +14,7 @@ function consulta(tabla: string) {
   const q = {
     eq: (c: string, v: unknown) => ((filas = filas.filter((f) => f[c] === v)), q),
     in: (c: string, v: unknown[]) => ((filas = filas.filter((f) => v.includes(f[c]))), q),
+    neq: () => q,
     gte: () => q,
     order: () => q,
     limit: () => q,

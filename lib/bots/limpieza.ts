@@ -10,8 +10,13 @@ const PATRONES: { que: string; patron: RegExp }[] = [
   { que: "dirección", patron: /\b(?:c\/|calle|carrer|avda\.?|avenida|plaza|pla[çc]a)\s+[^\n,]{2,50},?\s*(?:n[º°.]?\s*)?\d+/gi },
 ];
 
+// Nombre de archivo de cámara o de descarga hecho solo de números («816025914.136405_34141794333120.mp4»). Hacen falta 14 cifras
+// o más: un teléfono, con prefijo y todo, tiene 13 como mucho, así que «612345678.mp4» se sigue rechazando.
+const ARCHIVO_NUMERICO = /(?<![\w.+-])(?:[._-]*\d){14,}[._-]*\.(?:mp4|mov|m4v|avi|mts|mkv|jpe?g|png|heic|dng|wav|mp3|m4a)\b/gi;
+
 // Qué datos de cliente hay en un texto (lista vacía si ninguno).
-export function datosDeCliente(texto: string): string[] {
+export function datosDeCliente(original: string): string[] {
+  const texto = original.replace(ARCHIVO_NUMERICO, " ");
   return PATRONES.filter(({ patron }) => texto.search(new RegExp(patron.source, patron.flags.replace("g", ""))) >= 0).map((p) => p.que);
 }
 

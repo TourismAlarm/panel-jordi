@@ -11,6 +11,7 @@ const consulta = (tabla: string) => {
   const q = {
     select: () => q,
     eq: () => q,
+    neq: () => q,
     gte: async () => ({ count: 0, error: null }),
     maybeSingle: async () => {
       if (tabla === "doc_documentos") return { data: estadoDoc ? { estado: estadoDoc } : null, error: null };

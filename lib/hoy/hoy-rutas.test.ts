@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     rpc: (...a: unknown[]) => rpc(...a),
     from: (tabla: string) => ({
-      select: () => ({ eq: () => ({ gte: async () => ({ count: 0, error: null }) }) }),
+      select: () => ({ eq: () => ({ neq: () => ({ gte: async () => ({ count: 0, error: null }) }) }) }),
       insert: async () => ({ error: null }),
       upsert: async (fila: Record<string, unknown>) => {
         if (tabla === "resumenes_diarios") upserts.push(fila);

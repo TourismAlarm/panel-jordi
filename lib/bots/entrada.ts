@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { z } from "zod";
 import { bearerNoAutorizado } from "@/lib/bearer-auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { BOTS, clavePuede, IDS_BOTS, LIMITE_POR_MINUTO, resolverAutor, type Bot, type Permiso } from "./catalogo";
+import { AYUDA_LIMITE, BOTS, clavePuede, IDS_BOTS, LIMITE_POR_MINUTO, resolverAutor, type Bot, type Permiso } from "./catalogo";
 import { IdBot } from "./esquemas";
 import { revisarDatos } from "./limpieza";
 import { detalleDeRechazo } from "./rechazos";
@@ -20,14 +20,15 @@ export async function conBot(request: Request, permiso: Permiso, trabajo: (bot: 
 
   const db = supabaseAdmin();
   const hace1Min = new Date(Date.now() - 60_000).toISOString();
-  const { count, error } = await db.from("bots_llamadas").select("id", { count: "exact", head: true }).eq("bot", bot).gte("creado", hace1Min);
+  // Las que ya se rechazaron por ir rápido no cuentan: si contaran, insistir alargaría el bloqueo.
+  const { count, error } = await db.from("bots_llamadas").select("id", { count: "exact", head: true }).eq("bot", bot).neq("estado", 429).gte("creado", hace1Min);
 
   let respuesta: Response;
   if (error) {
     console.error("Bots · límite:", error.message);
     respuesta = NextResponse.json({ error: "no disponible" }, { status: 503 });
   } else if ((count ?? 0) >= LIMITE_POR_MINUTO) {
-    respuesta = NextResponse.json({ error: "demasiadas llamadas" }, { status: 429, headers: { "Retry-After": "60" } });
+    respuesta = NextResponse.json({ error: "demasiadas llamadas", detalle: [AYUDA_LIMITE] }, { status: 429, headers: { "Retry-After": "60" } });
   } else if (!clavePuede(bot, permiso)) {
     respuesta = NextResponse.json({ error: "este bot no tiene permiso" }, { status: 403 });
   } else {

@@ -17,6 +17,7 @@ export type Bot = keyof typeof BOTS;
 export const IDS_BOTS = Object.keys(BOTS) as Bot[];
 
 export type Permiso =
+  | "guia:leer" // las instrucciones: todos
   | "actividad:escribir"
   | "bandeja:escribir"
   | "bandeja:leer"
@@ -59,13 +60,13 @@ export type Permiso =
   | "arnes:leer" // el arnés (/api/bots/arnes): solo Antonio lo escribe y lo lee
   | "arnes:escribir";
 
-const COMUNES: Permiso[] = ["actividad:escribir", "bandeja:escribir", "bandeja:leer", "reglas:leer", "memoria:escribir", "memoria:leer"];
+const COMUNES: Permiso[] = ["guia:leer", "actividad:escribir", "bandeja:escribir", "bandeja:leer", "reglas:leer", "memoria:escribir", "memoria:leer"];
 
 const PERMISOS: Record<Bot, Permiso[]> = {
   antonio: [...COMUNES, "ideas:leer", "guiones:leer", "revisiones:escribir", "reglas:escribir", "edicion:escribir", "edicion:leer", "videos:leer", "videos:crear", "peticiones:leer", "peticiones:escribir", "redes:leer", "redes:escribir", "publicaciones:leer", "publicaciones:escribir", "arnes:leer", "arnes:escribir", "edicion:entregar", "edicion:cerrar"],
   ideas: [...COMUNES, "ideas:escribir", "ideas:leer"],
   guionista: [...COMUNES, "ideas:leer", "guiones:escribir", "guiones:leer"],
-  editor: ["edicion:tomar", "edicion:informar", "edicion:entregar", "reglas:leer"],
+  editor: ["guia:leer", "edicion:tomar", "edicion:informar", "edicion:entregar", "reglas:leer"],
   dia: [...COMUNES, "hoy:leer", "hoy:escribir", "videos:leer", "documentos:vencimientos", "finanzas:resumen"],
   finanzas: [...COMUNES, "finanzas:resumen", "finanzas:leer", "finanzas:informe", "finanzas:proponer", "finanzas:aconsejar"],
   salud: [...COMUNES.filter((p) => p !== "memoria:escribir"), "salud:leer", "salud:escribir", "salud:informe"],
@@ -103,3 +104,4 @@ export function nombreBot(bot: string | null | undefined) {
 
 // Llamadas por minuto de cada clave antes de responder 429.
 export const LIMITE_POR_MINUTO = 60;
+export const AYUDA_LIMITE = "más de 60 en un minuto: espera 60 s y no pidas los vídeos de uno en uno, GET /api/bots/videos?todos=1 los da todos en una llamada";
