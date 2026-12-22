@@ -6,7 +6,7 @@ import { fichaDeGuion, type Ficha } from "@/lib/guion";
 import { comprobar } from "./comun";
 
 export type Video = Fila<"videos">;
-export type VideoResumen = Omit<Video, "guion_md" | "carpeta_drive_id">;
+export type VideoResumen = Omit<Video, "guion_md" | "carpeta_drive_id" | "cabecera_guion" | "tiene_guion">;
 
 // Todos los vídeos sin el guion (pesa), por fecha de trabajo; los que no tienen fecha, al final.
 export const listarVideos = cache(async (): Promise<VideoResumen[]> => {
@@ -19,19 +19,19 @@ export const listarVideos = cache(async (): Promise<VideoResumen[]> => {
 });
 
 // Un proyecto = un vídeo + la ficha del trabajo (hora, lugar, camión…) sacada de su guion.
-// El guion entero se queda en el servidor: a la pantalla solo llega la ficha.
+// Solo se pide la cabecera del guion (cabecera_guion, la calcula la base): el guion entero pesa y aquí no se lee.
 export type Proyecto = VideoResumen & { ficha: Ficha; tieneGuion: boolean };
 
 export const listarProyectos = cache(async (): Promise<Proyecto[]> => {
   const supabase = await supabaseServidor();
   const r = await supabase
     .from("videos")
-    .select("id, titulo, estado, siguiente_paso, por_revisar, montaje_url, fecha_trabajo, sin_guion, origen, actualizado_en, guion_md")
+    .select("id, titulo, estado, siguiente_paso, por_revisar, montaje_url, fecha_trabajo, sin_guion, origen, actualizado_en, cabecera_guion, tiene_guion")
     .order("fecha_trabajo", { ascending: true, nullsFirst: false });
-  return comprobar(r, "los proyectos").map(({ guion_md, ...v }) => ({
+  return comprobar(r, "los proyectos").map(({ cabecera_guion, tiene_guion, ...v }) => ({
     ...v,
-    ficha: fichaDeGuion(guion_md),
-    tieneGuion: !!guion_md,
+    ficha: fichaDeGuion(cabecera_guion),
+    tieneGuion: tiene_guion,
   }));
 });
 

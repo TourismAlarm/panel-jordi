@@ -16,3 +16,22 @@
   gap: 10px;
   margin-top: 4px;
 }
+
+.toques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.correccion {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* «Deshacer» no se parte en dos líneas */
+.correccion > form {
+  flex: none;
+}

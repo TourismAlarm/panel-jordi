@@ -14,7 +14,7 @@ import { encargosDeVideo } from "@/lib/datos/encargos";
 import { Guion } from "@/components/videos/Guion";
 import { actividadDeVideo } from "@/lib/datos/actividad";
 import { revisionesDeVideo, textosDeReglas } from "@/lib/datos/bots";
-import { descartesFallidos, descartesPorVideo, listarPeticiones, materialDeVideo, revisionDeVideo } from "@/lib/datos/peticiones";
+import { correccionDePregunta, descartesFallidos, descartesPorVideo, listarPeticiones, materialDeVideo, revisionDeVideo } from "@/lib/datos/peticiones";
 import { preguntasDeVideo, resumir } from "@/lib/datos/preguntas";
 import { obtenerVideo } from "@/lib/datos/videos";
 import { faseVideo, estadoPeticion } from "@/lib/estados";
@@ -140,7 +140,7 @@ export default async function Proyecto({ params }: PageProps<"/elsa/videos/[id]"
       {!descarte && !!preguntas.length && (
         <Seccion titulo="Preguntas" id="preguntas" cuenta={resumen.sinContestar}>
           {preguntas.map((p) => (
-            <FormPregunta key={p.id} videoId={video.id} p={p} />
+            <FormPregunta key={p.id} videoId={video.id} p={p} corregible={PETICIONES_ACTIVAS && fase !== "hecho"} correccion={correccionDePregunta(peticiones, p.id)} />
           ))}
         </Seccion>
       )}

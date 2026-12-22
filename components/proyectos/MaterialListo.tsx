@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { BotonEnviar, ErrorCampo, Tarjeta } from "@/components/ui";
+import { BotonEnlace, BotonEnviar, ErrorCampo, Icono, Tarjeta } from "@/components/ui";
 import { materialListo } from "@/lib/acciones";
 import type { Peticion } from "@/lib/datos/peticiones";
+import { enlaceCarpeta } from "@/lib/drive";
 import { estadoPeticion } from "@/lib/estados";
 import { BotonDeshacer } from "./BotonDeshacer";
 import s from "./Peticiones.module.css";
@@ -25,7 +26,7 @@ export function MaterialListo({ videoId, peticion, enDrive, carpeta }: Props) {
             <span className="suave pequeno">
               Antonio creó el proyecto con lo que subiste y encarga el montaje.{" "}
               {carpeta && (
-                <a href={`https://drive.google.com/drive/folders/${encodeURIComponent(carpeta)}`} target="_blank" rel="noreferrer">
+                <a href={enlaceCarpeta(videoId, carpeta)} target="_blank" rel="noreferrer">
                   Ver la carpeta
                 </a>
               )}
@@ -55,6 +56,10 @@ export function MaterialListo({ videoId, peticion, enDrive, carpeta }: Props) {
       <p className="suave pequeno">
         Sube todo lo grabado a Drive, en <em>contenido para claude</em> › la carpeta que empieza por <strong>{videoId}</strong>. Antonio no encarga el montaje hasta que pulses el botón: así se monta una sola vez, con todo el material.
       </p>
+      <BotonEnlace href={enlaceCarpeta(videoId, carpeta)} variante="secundario" externo>
+        <Icono nombre="flecha" />
+        Abrir la carpeta en Drive
+      </BotonEnlace>
       <input type="hidden" name="video_id" value={videoId} />
       <BotonEnviar texto="Ya he subido todo" enviando="Avisando a Antonio…" />
       {estado?.error && <ErrorCampo>{estado.error}</ErrorCampo>}

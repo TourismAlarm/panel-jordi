@@ -214,6 +214,12 @@ Guarda en local qué se ha avisado ya (archivo `avisos_enviados.json` con clave 
 
 ## FASE 4 — Comodidad (según vayan molestando)
 
+**Estado 22-12-2026:** T4.1 en producción. T4.2 a T4.6 programadas, con estos cambios porque las respuestas y peticiones ya las recoge Antonio, no el PC:
+- T4.2: las opciones van al final del texto de la pregunta (`¿…? opciones: Sí | No`), sin columna `opciones`.
+- T4.3: la cierra Antonio en el guion del panel, no el sync en `preguntas.md`.
+- T4.5: en vez de siete columnas que rellena el sync, dos que calcula la base (`cabecera_guion`, `tiene_guion`): no hay que tocar el PC.
+- T4.6: el botón abre la carpeta del propio vídeo (o la busca por su código), no una carpeta común.
+
 - **T4.1 · Portada:** «Me toca» por defecto; orden: grabar hoy/mañana → preguntas → revisar montaje → resto.
 - **T4.2 · Respuestas de un toque:** el guionista puede poner `opciones: Sí | No | Depende` bajo una pregunta en `preguntas.md`; el sync lo sube a `preguntas.opciones text[]` y el panel lo muestra como botones. Siempre hay además «No lo sé, sigue sin esto», que envía `NO_SE` (el guionista debe saber tratarlo). Actualiza la skill `guion-elsa` con el formato.
 - **T4.3 · Corregir una respuesta ya recogida:** botón «Corregir» → petición `corregir` con `pregunta_id` y texto nuevo; el sync sustituye la respuesta en `preguntas.md`.

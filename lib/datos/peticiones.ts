@@ -40,7 +40,7 @@ export function descartesFallidos(peticiones: Peticion[]) {
 }
 
 // Apunta la petición y devuelve su id para el aviso a Antonio. null = no se ha guardado.
-async function apuntar(fila: { tipo: string; video_id?: string; motivo?: string; texto?: string | null; fecha_trabajo?: string | null; siempre?: boolean }) {
+async function apuntar(fila: { tipo: string; video_id?: string; motivo?: string; texto?: string | null; fecha_trabajo?: string | null; siempre?: boolean; pregunta_id?: string }) {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase.from("peticiones").insert(fila).select("id").single();
   if (error) console.error("Petición:", error.message);
@@ -85,6 +85,16 @@ export function confirmarMaterial(videoId: string) {
 // La última confirmación de material de un vídeo que no ha fallado (la lista viene de más nueva a más vieja).
 export function materialDeVideo(peticiones: Peticion[], videoId: string) {
   return peticiones.find((p) => p.video_id === videoId && p.tipo === "material_listo" && p.estado !== "fallida");
+}
+
+// Corregir una respuesta que ya está recogida: Antonio la cambia en el guion y, al cerrarla, cambia también en la ficha.
+export function pedirCorreccion(videoId: string, preguntaId: string, texto: string) {
+  return apuntar({ tipo: "corregir", video_id: videoId, pregunta_id: preguntaId, texto });
+}
+
+// La última corrección pedida de una pregunta (la lista viene de más nueva a más vieja).
+export function correccionDePregunta(peticiones: Peticion[], preguntaId: string) {
+  return peticiones.find((p) => p.tipo === "corregir" && p.pregunta_id === preguntaId);
 }
 
 // Deshacer: RLS solo deja borrar si Antonio aún no la ha recogido.

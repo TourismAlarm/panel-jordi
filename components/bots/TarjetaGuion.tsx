@@ -5,11 +5,18 @@ import { AreaTexto, Boton, BotonEnviar, Campo, Desplegable, ErrorCampo, Etiqueta
 import { decidirGuion } from "@/lib/acciones";
 import { nombreBot } from "@/lib/bots/catalogo";
 import type { GuionPropuesto, Revision } from "@/lib/datos/bots";
+import { separarOpciones } from "@/lib/respuestas";
 import { ListaRevisiones } from "./ListaRevisiones";
 import s from "./Bots.module.css";
 
 const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const textoDe = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
+
+// Las opciones de un toque salen entre paréntesis: aquí aún no se contesta.
+function preguntaLegible(texto: string) {
+  const { pregunta, opciones } = separarOpciones(texto);
+  return opciones.length ? `${pregunta} (${opciones.join(" / ")})` : pregunta;
+}
 
 // Propuesta de guion de un bot: se lee entera y se decide. Al aprobarla se convierte en vídeo GE; aquí solo sigue si eso falló.
 export function TarjetaGuion({ g, revisiones, reglas }: { g: GuionPropuesto; revisiones: Revision[]; reglas: Record<string, string> }) {
@@ -51,7 +58,7 @@ export function TarjetaGuion({ g, revisiones, reglas }: { g: GuionPropuesto; rev
           <>
             <p className="pequeno"><strong>Preguntas para ti</strong></p>
             <ul className={s.enlaces}>
-              {preguntas.map((q, i) => <li key={i} className="pequeno">{textoDe(q)}</li>)}
+              {preguntas.map((q, i) => <li key={i} className="pequeno">{preguntaLegible(textoDe(q))}</li>)}
             </ul>
           </>
         )}

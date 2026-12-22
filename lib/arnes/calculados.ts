@@ -38,7 +38,7 @@ export async function reunirPendientes(db: Db, userId: string): Promise<{ pendie
   const [elsa, redes, salud, dia, documentos, actividad, finanzas] = await Promise.all([
     intentar(fallos, "ELSA", null, async () => {
       const [v, q, pe, gu, id, en] = await Promise.all([
-        db.from("videos").select("id, titulo, estado, por_revisar, fecha_trabajo, sin_guion, origen, actualizado_en, guion_md, montaje_url"),
+        db.from("videos").select("id, titulo, estado, por_revisar, fecha_trabajo, sin_guion, origen, actualizado_en, cabecera_guion, tiene_guion, montaje_url"),
         db.from("preguntas").select("video_id, respondida_en, recogida_en").is("recogida_en", null),
         db.from("peticiones").select("id, tipo, video_id, estado, creada_en"),
         db.from("guiones_propuestos").select("id, titulo, estado, actualizado").in("estado", ["propuesto", "cambios"]),
@@ -62,7 +62,7 @@ export async function reunirPendientes(db: Db, userId: string): Promise<{ pendie
         .filter((x) => !descartados.has(x.id) && faseVideo(x.estado) !== "hecho")
         .filter((x) => {
           const materialListo = peticiones.some((y) => y.video_id === x.id && y.tipo === "material_listo" && y.estado !== "fallida");
-          const pasos = pasosDe({ ...x, ficha: fichaDeGuion(x.guion_md), tieneGuion: !!x.guion_md, materialListo }, resumen.get(x.id));
+          const pasos = pasosDe({ ...x, ficha: fichaDeGuion(x.cabecera_guion), tieneGuion: x.tiene_guion, materialListo }, resumen.get(x.id));
           return pasos.some((p) => p.clave === "subir" && p.estado === "tuyo");
         })
         .map((x) => ({ id: x.id, actualizado_en: x.actualizado_en }));

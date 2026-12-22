@@ -198,6 +198,10 @@ Cuando Jordi lo aprueba, el panel crea el proyecto `GE_0xx` al momento y lo apun
 
 Las `preguntas` que llevan `¿` o `?` pasan a la ficha del vídeo para que Jordi las conteste. Lo demás (un aviso de seguridad, por ejemplo) queda en «Notas para grabar».
 
+**Respuestas de un toque:** si la pregunta se contesta con pocas opciones, acábala con `opciones:` y las opciones separadas por `|` (de 2 a 6, cortas): `"¿Tienes plano desde el ático? opciones: Sí | No | Depende"`. Jordi las ve como botones y te llega como `respuesta` el texto del botón. Siempre puede escribir otra cosa.
+
+**`NO_SE`:** cualquier pregunta lleva además el botón «No lo sé, sigue sin esto», que manda `respuesta: "NO_SE"`. No es un dato ni se copia en el guion: quita ese hueco o reescribe la frase para que no lo necesite, da la respuesta por recogida y no vuelvas a preguntar lo mismo.
+
 ### `GET /api/bots/guiones?estado=cambios`
 
 `estado`: `propuesto` · `aprobado` · `cambios` · `descartado` · `sustituido`. Con `cambios`, `nota_jordi` dice qué cambiar.
@@ -334,7 +338,7 @@ Mete las respuestas de Jordi en el guion y da esas respuestas por recogidas. Lee
 curl -X POST https://panel-jordi.vercel.app/api/bots/videos/GE_044/guion   -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"   -H "Content-Type: application/json"   -d '{"bot":"guionista","guion_md":"# Guion completo\n\n**Gancho:** ...","recogidas":[{"clave":"P2","respondida_en":"2026-11-04T09:00:00+00:00"}]}'
 ```
 
-- `recogidas` lleva el `respondida_en` que leíste. Si Jordi cambió la respuesta después, no se recoge y sale en `sin_recoger`: vuelve a leerla. Una respuesta recogida ya no se puede cambiar desde el panel.
+- `recogidas` lleva el `respondida_en` que leíste. Si Jordi cambió la respuesta después, no se recoge y sale en `sin_recoger`: vuelve a leerla. Una respuesta recogida ya no se cambia sola: si Jordi la corrige, te llega como petición `corregir`.
 - Si una respuesta no cambia el guion, envía solo `recogidas`.
 - `409` si el vídeo ya tiene el material entregado: a partir de ahí el guion no se toca.
 
@@ -350,7 +354,7 @@ Sin filtro, lo abierto (`pendiente` y `procesando`), de la más vieja a la más 
 curl https://panel-jordi.vercel.app/api/bots/peticiones   -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"
 ```
 
-Cada una trae `id`, `tipo`, `video_id`, `motivo`, `texto`, `fecha_trabajo`, `siempre`, `estado`, `error`, `creada_en`, `procesada_en`.
+Cada una trae `id`, `tipo`, `video_id`, `motivo`, `texto`, `fecha_trabajo`, `siempre`, `estado`, `error`, `creada_en`, `procesada_en`. Las de `corregir` traen además `pregunta`: `{ "clave", "texto", "respuesta_actual" }`.
 
 | `tipo` | Qué hacer |
 |---|---|
@@ -360,6 +364,7 @@ Cada una trae `id`, `tipo`, `video_id`, `motivo`, `texto`, `fecha_trabajo`, `sie
 | `corte_ok` | Encargar el acabado del vídeo |
 | `cambios` | Encargar otra versión con `texto`. `siempre: true` = además, regla del montador |
 | `aprobar` | Cerrar: el vídeo está aprobado |
+| `corregir` | Jordi cambia una respuesta que ya recogiste. `texto` es la buena; `pregunta.respuesta_actual`, la que hay ahora. Cambia el dato en el guion (`POST /api/bots/videos/{id}/guion` con el cuerpo entero) y márcala `hecha`: el panel cambia la respuesta de la ficha. Si el guion da `409` (material ya entregado), mira si el dato sale en el montaje: si sale, encarga otra versión con el cambio y márcala `hecha`; si no se puede, `fallida` con el motivo |
 | `sin_guion` | Ya las hace el panel al momento: no hace falta tocarlas |
 
 #### `POST /api/bots/peticiones/{id}`
@@ -432,6 +437,7 @@ El panel avisa con un `POST` JSON en cuanto Jordi decide algo. Dispara y olvida:
 | `guion_pedido` | Jordi pide un guion para otro trabajo | `peticion_id`, `texto`, `fecha_trabajo` |
 | `peticion_deshecha` | Jordi deshace una petición que aún no habías tocado | `peticion_id` |
 | `pregunta_respondida` | Jordi contesta o cambia una respuesta (de cualquier vídeo) | `video_id`, `clave`, `texto`, `respuesta` |
+| `respuesta_corregida` | Jordi corrige una respuesta que ya habías recogido: hay una petición `corregir` abierta | `peticion_id`, `video_id`, `clave`, `texto` (la pregunta), `respuesta` (la nueva) |
 | `documento_nuevo` | Jordi sube un documento: pásaselo a Documentos. Nunca lleva su contenido | `documento_id`, `nombre`, `mime`, `categoria`, `subido_en` |
 | `dia` | Cada mañana, tras dejar el resumen sencillo: pásaselo a Día | `fecha` |
 | `resumen_pedido` | Jordi pulsa «Pedir el resumen a Antonio»: pásaselo a Día | `fecha` |

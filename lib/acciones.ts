@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { correoPermitido } from "@/lib/acceso";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { guardarRespuesta, preguntaDePanel } from "@/lib/datos/preguntas";
-import { borrarPeticion, confirmarMaterial, descartarProyecto, pedirEdicionSinGuion, pedirGuionNuevo, pedirRevision } from "@/lib/datos/peticiones";
+import { borrarPeticion, confirmarMaterial, correccionDePregunta, descartarProyecto, listarPeticiones, pedirCorreccion, pedirEdicionSinGuion, pedirGuionNuevo, pedirRevision } from "@/lib/datos/peticiones";
 import { crearVideoDeGuion, decidirGuionPropuesto, decidirIdeaBot } from "@/lib/datos/bots";
 import { avisarAntonio } from "@/lib/bots/aviso";
 import { decidirEncargo } from "@/lib/datos/encargos";
@@ -45,7 +45,7 @@ export async function responder(_prev: Resultado, form: FormData): Promise<Resul
 
   const r = await guardarRespuesta(id, respuesta);
   if (r === "error") return { error: "No se ha podido guardar. Prueba otra vez." };
-  if (r === "recogida") return { error: "Esta respuesta ya está recogida y no se puede cambiar." };
+  if (r === "recogida") return { error: "Antonio ya la ha recogido. Recarga la página y usa «Corregir»." };
 
   const pregunta = await preguntaDePanel(id);
   if (pregunta) avisarAntonio({ evento: "pregunta_respondida", video_id: pregunta.video_id, clave: pregunta.clave, texto: pregunta.texto, respuesta });
@@ -53,6 +53,27 @@ export async function responder(_prev: Resultado, form: FormData): Promise<Resul
   revalidatePath(`/elsa/videos/${videoId}`);
   revalidatePath("/elsa");
   revalidatePath("/"); // Hoy: la cosa enlazada a este vídeo se tacha sola
+  return { ok: true };
+}
+
+// Cambiar una respuesta que Antonio ya recogió: se le pide a él. El vídeo sale de la pregunta, no del formulario.
+export async function corregirRespuesta(_prev: Resultado, form: FormData): Promise<Resultado> {
+  if (!PETICIONES_ACTIVAS) return { error: "Todavía no está disponible." };
+  const id = String(form.get("id") ?? "");
+  const respuesta = String(form.get("respuesta") ?? "").trim();
+  if (!respuesta) return { error: "Escribe la respuesta correcta." };
+
+  const pregunta = await preguntaDePanel(id);
+  if (!pregunta) return { error: "Esa pregunta ya no existe." };
+  if (!pregunta.recogida_en) return { error: "Antonio aún no la ha recogido: recarga la página y cámbiala directamente." };
+  if (pregunta.respuesta === respuesta) return { error: "Es la misma respuesta que ya tiene." };
+  const abierta = correccionDePregunta(await listarPeticiones(), id);
+  if (abierta?.estado === "pendiente" || abierta?.estado === "procesando") return { error: "Ya hay una corrección en marcha para esta pregunta." };
+
+  const peticion = await pedirCorreccion(pregunta.video_id, id, respuesta);
+  if (!peticion) return { error: "No se ha podido guardar. Prueba otra vez." };
+  avisarAntonio({ evento: "respuesta_corregida", peticion_id: peticion, video_id: pregunta.video_id, clave: pregunta.clave, texto: pregunta.texto, respuesta });
+  revalidatePath(`/elsa/videos/${pregunta.video_id}`);
   return { ok: true };
 }
 

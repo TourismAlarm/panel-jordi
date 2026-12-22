@@ -49,7 +49,7 @@ export const contarEnviadas = cache(async () => {
 // Una pregunta con lo que hace falta para avisar a Antonio. Todas las recoge él, también las de vídeos que creó el PC.
 export async function preguntaDePanel(id: string) {
   const supabase = await supabaseServidor();
-  const { data } = await supabase.from("preguntas").select("clave, texto, video_id").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("preguntas").select("clave, texto, video_id, respuesta, recogida_en").eq("id", id).maybeSingle();
   return data;
 }
 
