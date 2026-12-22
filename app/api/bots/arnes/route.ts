@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { leerArnes } from "@/lib/arnes/leer";
 import { conBot } from "@/lib/bots/entrada";
 import { leerGuia } from "@/lib/bots/guia-archivos";
+import { tacharDatos } from "@/lib/bots/limpieza";
 import { agruparRechazos, type Llamada } from "@/lib/bots/rechazos";
 import { duenoId } from "@/lib/datos/dueno";
+import { decisionesParaBot } from "@/lib/hoy/decisiones";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 // GET /api/bots/arnes — todo junto: tareas a medias, pendientes por agente, rutinas y memoria común.
@@ -12,8 +14,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export async function GET(request: Request) {
   return conBot(request, "arnes:leer", async () => {
     const db = supabaseAdmin();
-    const [arnes, llamadas] = await Promise.all([
-      leerArnes(db, await duenoId()),
+    const dueno = await duenoId();
+    const [arnes, decisiones, llamadas] = await Promise.all([
+      leerArnes(db, dueno),
+      decisionesParaBot(db, dueno).catch((e: Error) => (console.error("Arnés · decisiones:", e.message), null)),
       // Lo que el panel ha rechazado en las últimas 24 h, para que no se repita. Si no se puede leer, el arnés sale igual.
       db.from("bots_llamadas").select("*").gte("estado", 400).gte("creado", new Date(Date.now() - 86_400_000).toISOString()).order("creado", { ascending: false }).limit(500),
     ]);
@@ -24,6 +28,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       ...arnes,
       guia_version: await leerGuia().then((g) => g.version, () => null), // si cambia: GET /api/bots/guia
+      decisiones_de_jordi: decisiones?.map((d) => ({ ...d, titulo: tacharDatos(d.titulo), enlace: completo(d.enlace) })) ?? null, // null = no se ha podido leer
       rechazos_recientes: rechazos,
       tareas: arnes.tareas.map((t) => ({ ...t, enlace: completo(t.enlace) })),
       por_agente: arnes.por_agente.map((g) => ({ ...g, pendientes: g.pendientes.map((p) => ({ ...p, enlace: completo(p.enlace) })) })),

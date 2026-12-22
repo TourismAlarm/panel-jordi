@@ -12,6 +12,7 @@ export type Senal = {
   titulo: string;
   detalle?: string;
   href?: string;
+  paso?: string; // en un vídeo que te toca, qué paso es (preguntas, grabar, subir, revisar)
 };
 
 const ORDEN_NIVEL: Record<Nivel, number> = { urgente: 0, hoy: 1, saber: 2 };
@@ -25,7 +26,7 @@ const eur = (n: number) => new Intl.NumberFormat("es-ES", { style: "currency", c
 const plural = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`;
 
 // ── ELSA ─────────────────────────────────────────────────────
-export type ProyectoElsa = { id: string; titulo: string | null; fecha_trabajo: string | null; pasoTuyo: string }; // solo los que te tocan
+export type ProyectoElsa = { id: string; titulo: string | null; fecha_trabajo: string | null; pasoTuyo: string; paso?: string }; // solo los que te tocan
 
 export function senalesElsa(p: { hoy: string; proyectos: ProyectoElsa[]; reglasPorDecidir: number; ultimaSenal: string | null; ahora: number; ideasNuevas?: number; guionesPorAprobar?: number; revisionesConFallos?: number }): Senal[] {
   const s: Senal[] = [];
@@ -39,6 +40,7 @@ export function senalesElsa(p: { hoy: string; proyectos: ProyectoElsa[]; reglasP
       titulo: x.titulo ?? x.id,
       detalle: x.pasoTuyo,
       href: `/elsa/videos/${x.id}`,
+      paso: x.paso,
     });
   }
   if (p.reglasPorDecidir > 0) {

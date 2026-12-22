@@ -353,6 +353,7 @@ El panel avisa con un `POST` JSON en cuanto Jordi decide algo. Dispara y olvida:
 | `pregunta_respondida` | Jordi contesta o cambia una respuesta (de cualquier vídeo) | `video_id`, `clave`, `texto`, `respuesta` |
 | `respuesta_corregida` | Jordi corrige una respuesta que ya habías recogido: hay una petición `corregir` abierta | `peticion_id`, `video_id`, `clave`, `texto` (la pregunta), `respuesta` (la nueva) |
 | `documento_nuevo` | Jordi sube un documento: pásaselo a Documentos. Nunca lleva su contenido | `documento_id`, `nombre`, `mime`, `categoria`, `subido_en` |
+| `cosa_decidida` | Jordi aplaza, descarta o da por hecha una cosa de «Te toca» | `decision` (`aplazada`, `no` o `hecha`), `hasta` (el día en que vuelve; null si no la aplaza), `titulo`, `enlace`, `tarea_ids` (tus tareas afectadas) |
 | `dia` | Cada mañana, tras dejar el resumen sencillo: pásaselo a Día | `fecha` |
 | `resumen_pedido` | Jordi pulsa «Pedir el resumen a Antonio»: pásaselo a Día | `fecha` |
 
@@ -422,6 +423,7 @@ curl https://panel-jordi.vercel.app/api/bots/arnes -H "Authorization: Bearer $BO
                    "pendientes": [{ "id": "recoger-GE_031", "que": "2 respuestas sin recoger · GE_031 · …", "detalle": "…", "desde": "…", "quien": "agente", "enlace": "https://…/elsa/videos/GE_031#preguntas" }] }],
   "rutinas": [{ "id": "resumen-manana", "nombre": "…", "horario": "…", "ultima_ejecucion": "…", "resultado": "ok", "proxima": "…", "nota": null, "actualizado": "…", "atrasada": false }],
   "memoria": [{ "clave": "…", "contenido": "…", "tipo": "problema", "autor": "antonio", "actualizado": "…" }],
+  "decisiones_de_jordi": [{ "decision": "aplazada", "hasta": "2026-11-16", "titulo": "…", "enlace": "https://…/elsa/videos/GE_031", "tarea_id": "guion-ge031", "cuando": "…" }],
   "fallos": []
 }
 ```
@@ -429,6 +431,7 @@ curl https://panel-jordi.vercel.app/api/bots/arnes -H "Authorization: Bearer $BO
 - `tareas`: solo las abiertas. Primero las que esperan a Jordi y después de la más vieja a la más nueva.
 - `por_agente`: siempre los diez, en el mismo orden. Además de lo de arriba, el panel calcula solo lo que no cuadra entre el vídeo y la cola de edición: vídeos `corte_listo` o `acabado_listo` sin encargo listo (le tocan a Jordi), vídeos `montando` sin ningún encargo abierto (estado desfasado, para Antonio) y encargos con más de 2 h `en_curso` o `pendiente` sin que nadie los tome. `quien` es `jordi`, `antonio` o `agente`. Finanzas está activo: le salen los movimientos sin categoría que aún no tienen propuesta (suyos) y las propuestas que esperan a Jordi.
 - `memoria`: la memoria común entera (hechos, preferencias, decisiones, skills y problemas). Cualquiera que llegue sabe lo mismo.
+- `decisiones_de_jordi`: lo que ha contestado en «Te toca» sin resolverlo: lo aplazado que sigue aplazado y lo demás de los últimos 30 días (14 si no era un vídeo ni una tarea). `aplazada`: no insistas hasta el día `hasta`. `no`: no lo hará; cierra la tarea con `cancelada`. `hecha`: compruébalo y ciérrala con `hecha`. `tarea_id` es null si no era una tarea tuya. `null` en vez de lista: no se ha podido leer.
 - `fallos`: lo que no se ha podido leer. Si sale algo, el resto es bueno, pero ese módulo puede estar incompleto.
 - Los enlaces del panel salen completos (`https://…`).
 
@@ -500,7 +503,7 @@ curl -X POST https://panel-jordi.vercel.app/api/bots/hoy/resumen   -H "Authoriza
 ```
 
 - **`nivel`:** `urgente` · `importante` · `futuro`.
-- **Cuántas:** las que el día pida (hasta 20), no hay un número fijo. En Hoy salen todas como «Tus cosas de hoy», en tu orden, y Jordi las tacha; las de `futuro` van aparte en «Más adelante». El `resumen` queda plegado debajo.
+- **Cuántas:** las que el día pida (hasta 20), no hay un número fijo. En Hoy entran en la lista «Te toca», junto con lo que el panel ya sabe que espera a Jordi y las tareas del arnés en `esperando_jordi`, sin repetir: la cosa, la tarea y el paso de un mismo vídeo son una sola línea. Lo urgente va arriba; las de `futuro` van aparte en «Más adelante». Jordi puede dejar cada una para otro día o decir que no la hará: ver `decisiones_de_jordi` en `GET /api/bots/arnes`. El `resumen` queda plegado debajo.
 - **`enlace`:** opcional; una ruta del panel (`/finanzas`) o una web `https`.
 - **Se tachan solas:** si el `enlace` lleva a algo concreto, Hoy tacha la cosa en cuanto Jordi la resuelve en su página: `/elsa/videos/GE_045` (cuando ese vídeo deja de esperarle: aprobó, contestó, subió el material), `/bandeja` (cuando no queda nada sin leer) y `/documentos/{id}` (cuando deja de vencer). Con un enlace general (`/elsa`, `/salud`) o sin enlace, solo se tacha a mano: **enlaza siempre lo más concreto que puedas.** Si no pones enlace y el texto nombra un solo vídeo (`GE_050`), el panel lo enlaza; así solo se tachan solas las de contestar preguntas.
 - **`senales`:** opcional. Si no la mandas, se quedan las que había.

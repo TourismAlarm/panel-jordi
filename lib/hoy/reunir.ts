@@ -97,7 +97,7 @@ export async function reunirHoy(supabase: SupabaseClient<Database>, userId: stri
           return { id: x.id, titulo: x.titulo, fecha_trabajo: x.fecha_trabajo, pasos };
         })
         .filter((x) => teToca(x.pasos))
-        .map((x) => ({ id: x.id, titulo: x.titulo, fecha_trabajo: x.fecha_trabajo, pasoTuyo: pasoActual(x.pasos)?.titulo ?? "Te toca" }));
+        .map((x) => ({ id: x.id, titulo: x.titulo, fecha_trabajo: x.fecha_trabajo, pasoTuyo: pasoActual(x.pasos)?.titulo ?? "Te toca", paso: pasoActual(x.pasos)?.clave }));
       return { teTocan: proyectos.length, videos: proyectos.map((x) => x.id), senales: senalesElsa({ hoy, ahora, proyectos, reglasPorDecidir: rg.count ?? 0, ultimaSenal: masReciente(sy.data?.ultimo_ok, act.data?.[0]?.inicio), ideasNuevas: id.count ?? 0, guionesPorAprobar: gu.count ?? 0, revisionesConFallos: rv.count ?? 0 }) };
     }),
 

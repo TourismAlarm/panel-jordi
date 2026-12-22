@@ -10,18 +10,18 @@ export type Modulo = {
   icono: LucideIcon;
   descripcion: string;
   estado: "activo" | "proximamente";
-  barra: boolean; // sale en la barra inferior del móvil
+  barra: boolean; // sale en la barra inferior del móvil; los demás, en «Más»
 };
 
 export const MODULOS: Modulo[] = [
   { id: "hoy", nombre: "Hoy", href: "/", icono: CalendarCheck, descripcion: "Lo urgente del día", estado: "activo", barra: true },
-  { id: "finanzas", nombre: "Finanzas", href: "/finanzas", icono: Wallet, descripcion: "Gasto, presupuesto y deudas", estado: "activo", barra: true },
-  { id: "salud", nombre: "Salud", href: "/salud", icono: HeartPulse, descripcion: "Tu estado de un vistazo", estado: "activo", barra: true },
   { id: "elsa", nombre: "ELSA", href: "/elsa", icono: Truck, descripcion: "Panel de contenido", estado: "activo", barra: true },
-  { id: "documentos", nombre: "Documentos", href: "/documentos", icono: FileText, descripcion: "Archivo con vencimientos", estado: "activo", barra: true },
+  { id: "finanzas", nombre: "Finanzas", href: "/finanzas", icono: Wallet, descripcion: "Gasto, presupuesto y deudas", estado: "activo", barra: true },
+  { id: "salud", nombre: "Salud", href: "/salud", icono: HeartPulse, descripcion: "Tu estado de un vistazo", estado: "activo", barra: false },
+  { id: "documentos", nombre: "Documentos", href: "/documentos", icono: FileText, descripcion: "Archivo con vencimientos", estado: "activo", barra: false },
 ];
 
-// Páginas del sistema (no son módulos): salen en el lateral y en la cabecera del móvil.
+// Páginas del sistema (no son módulos): salen en el lateral y, en el móvil, en «Más».
 export const SISTEMA: Pick<Modulo, "id" | "nombre" | "href" | "icono" | "descripcion">[] = [
   { id: "antonio", nombre: "Antonio", href: "/antonio", icono: Bot, descripcion: "Lo que tiene a medias y lo que te toca" },
   { id: "bandeja", nombre: "Bandeja", href: "/bandeja", icono: Inbox, descripcion: "Avisos y preguntas" },

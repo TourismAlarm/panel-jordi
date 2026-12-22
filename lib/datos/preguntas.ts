@@ -2,7 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { supabaseServidor } from "@/lib/supabase/server";
 import type { Fila } from "@/lib/supabase/tipos";
+import { faseVideo } from "@/lib/estados";
 import { comprobar } from "./comun";
+import { descartesPorVideo, listarPeticiones } from "./peticiones";
+import { listarVideos } from "./videos";
 
 export type Pregunta = Fila<"preguntas">;
 
@@ -65,3 +68,18 @@ export async function guardarRespuesta(id: string, respuesta: string): Promise<"
   if (!data?.length) return "recogida";
   return "ok";
 }
+
+// Todas las preguntas sin contestar de vídeos vivos, para responderlas seguidas: por vídeo (primero el que se graba antes) y en su orden.
+export const preguntasAbiertas = cache(async (): Promise<{ p: Pregunta; videoId: string; titulo: string }[]> => {
+  const supabase = await supabaseServidor();
+  const [r, videos, peticiones] = await Promise.all([
+    supabase.from("preguntas").select("*").is("respondida_en", null).order("orden"),
+    listarVideos(),
+    listarPeticiones(),
+  ]);
+  const filas = comprobar(r, "las preguntas");
+  const descartados = descartesPorVideo(peticiones);
+  return videos
+    .filter((v) => faseVideo(v.estado) !== "hecho" && !descartados.has(v.id))
+    .flatMap((v) => filas.filter((p) => p.video_id === v.id).map((p) => ({ p, videoId: v.id, titulo: v.titulo ?? v.id })));
+});

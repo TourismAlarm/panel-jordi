@@ -51,6 +51,7 @@ export async function responder(_prev: Resultado, form: FormData): Promise<Resul
   if (pregunta) avisarAntonio({ evento: "pregunta_respondida", video_id: pregunta.video_id, clave: pregunta.clave, texto: pregunta.texto, respuesta });
 
   revalidatePath(`/elsa/videos/${videoId}`);
+  revalidatePath("/responder");
   revalidatePath("/elsa");
   revalidatePath("/"); // Hoy: la cosa enlazada a este vídeo se tacha sola
   return { ok: true };
@@ -168,6 +169,7 @@ export async function decidirRegla(_prev: Resultado, form: FormData): Promise<Re
   if (r === "cerrada") return { error: "Esa regla ha cambiado mientras tanto: recarga la página." };
   revalidatePath("/elsa/aprendizaje");
   revalidatePath("/elsa");
+  revalidatePath("/");
   return { ok: true };
 }
 

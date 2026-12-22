@@ -1305,6 +1305,36 @@ export type Database = {
           },
         ]
       }
+      hoy_decisiones: {
+        Row: {
+          clave: string
+          creado: string
+          decision: string
+          enlace: string | null
+          hasta: string | null
+          titulo: string
+          user_id: string
+        }
+        Insert: {
+          clave: string
+          creado?: string
+          decision: string
+          enlace?: string | null
+          hasta?: string | null
+          titulo: string
+          user_id: string
+        }
+        Update: {
+          clave?: string
+          creado?: string
+          decision?: string
+          enlace?: string | null
+          hasta?: string | null
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ideas: {
         Row: {
           actualizado: string
