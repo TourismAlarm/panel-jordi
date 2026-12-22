@@ -2,23 +2,36 @@
 -- «montando», «material_listo» o «aprobado» para siempre, y sus encargos sin tomar seguían en la cola del Editor.
 -- Va en la base para que valga lo apunte quien lo apunte, y en la misma escritura que la publicación.
 
+-- `salio` = cuándo salió. Un encargo pedido después es un montaje nuevo: no se cierra y el vídeo sigue como estaba.
+create function public.cerrar_publicado(vid text, salio timestamptz) returns void
+language plpgsql set search_path = ''
+as $$
+begin
+  -- Uno en curso no se toca: lo está montando el Editor y es él quien informa.
+  update public.encargos_edicion
+  set estado = 'cerrado', error = 'Cerrado solo: el vídeo ya está publicado', terminado_en = now()
+  where video_id = vid and creado <= salio and estado in ('pendiente', 'bloqueado', 'fallido', 'cambios', 'listo');
+
+  update public.videos
+  set estado = 'publicado', por_revisar = false, siguiente_paso = null, actualizado_en = now()
+  where id = vid and estado not in ('publicado', 'metricas', 'archivado')
+    and not exists (
+      select 1 from public.encargos_edicion e
+      where e.video_id = vid and e.creado > salio and e.estado in ('pendiente', 'bloqueado', 'fallido', 'cambios', 'listo', 'en_curso')
+    );
+end;
+$$;
+
 create function public.publicar_cierra_video() returns trigger
 language plpgsql set search_path = ''
 as $$
 begin
-  update public.videos
-  set estado = 'publicado', por_revisar = false, siguiente_paso = null, actualizado_en = now()
-  where id = new.video_id and estado not in ('publicado', 'metricas', 'archivado');
-
-  -- Uno en curso no se toca: lo está montando el Editor y es él quien informa.
-  update public.encargos_edicion
-  set estado = 'cerrado', error = 'Cerrado solo: el vídeo ya está publicado', terminado_en = now()
-  where video_id = new.video_id and estado in ('pendiente', 'bloqueado', 'fallido', 'cambios', 'listo');
+  perform public.cerrar_publicado(new.video_id, coalesce(new.fecha, now()));
   return new;
 end;
 $$;
-revoke all on function public.publicar_cierra_video() from public, anon, authenticated;
-grant execute on function public.publicar_cierra_video() to service_role;
+revoke all on function public.cerrar_publicado(text, timestamptz), public.publicar_cierra_video() from public, anon, authenticated;
+grant execute on function public.cerrar_publicado(text, timestamptz), public.publicar_cierra_video() to service_role;
 
 -- Solo cuando sale de verdad (fila nueva, deja de estar programada o cambia la fecha). Repetir la misma publicación
 -- no hace nada: así un vídeo que se vuelve a montar después no se cierra por reenviar datos viejos.
@@ -29,11 +42,5 @@ create trigger publicaciones_sale after update on public.publicaciones
   execute function public.publicar_cierra_video();
 
 -- Los que ya habían salido y seguían con el estado viejo.
-update public.encargos_edicion e
-set estado = 'cerrado', error = 'Cerrado solo: el vídeo ya está publicado', terminado_en = now()
-where e.estado in ('pendiente', 'bloqueado', 'fallido', 'cambios', 'listo')
-  and exists (select 1 from public.publicaciones p where p.video_id = e.video_id and p.estado = 'publicado');
-update public.videos v
-set estado = 'publicado', por_revisar = false, siguiente_paso = null, actualizado_en = now()
-where v.estado not in ('publicado', 'metricas', 'archivado')
-  and exists (select 1 from public.publicaciones p where p.video_id = v.id and p.estado = 'publicado');
+select public.cerrar_publicado(p.video_id, max(coalesce(p.fecha, p.actualizado_en)))
+from public.publicaciones p where p.estado = 'publicado' group by p.video_id;

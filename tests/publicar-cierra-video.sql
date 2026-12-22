@@ -1,7 +1,5 @@
 -- Prueba de publicar_cierra_video. Se deshace sola: el único final bueno es la excepción PRUEBA_COMPLETA_OK.
 do $$
-declare
-  otro text;
 begin
   insert into public.videos (id, titulo, estado, origen) values
     ('GE_9901', 'Prueba', 'guion_listo_falta_material', 'panel'), ('GE_9902', 'Archivado', 'archivado', 'panel');
@@ -25,14 +23,16 @@ begin
   update public.publicaciones set fecha = now() + interval '1 day' where video_id = 'GE_9901';
   if (select estado from public.videos where id = 'GE_9901') <> 'publicado' then raise exception 'la segunda salida no publica'; end if;
 
+  -- Apuntar tarde una red que salió antes de pedir el montaje nuevo no lo cierra.
+  perform public.crear_encargo('GE_9901', null, 'corte', '[]', '', '{}', '', 'antonio');
+  insert into public.publicaciones (video_id, red, estado, fecha, creado_por) values ('GE_9901', 'youtube', 'publicado', now() - interval '3 days', 'antonio');
+  if (select estado from public.videos where id = 'GE_9901') <> 'montando' then raise exception 'una salida vieja cierra el montaje nuevo'; end if;
+  update public.publicaciones set fecha = now() where video_id = 'GE_9901' and red = 'youtube';
+
   -- Lo archivado se queda archivado.
   insert into public.publicaciones (video_id, red, estado, creado_por) values ('GE_9902', 'tiktok', 'publicado', 'antonio');
   if (select estado from public.videos where id = 'GE_9902') <> 'archivado' then raise exception 'saca del archivo'; end if;
 
-  -- No queda ninguno publicado con el estado viejo.
-  select v.id into otro from public.videos v join public.publicaciones p on p.video_id = v.id and p.estado = 'publicado'
-  where v.estado not in ('publicado', 'metricas', 'archivado') limit 1;
-  if otro is not null then raise exception 'sigue mal: %', otro; end if;
   raise exception 'PRUEBA_COMPLETA_OK';
 end;
 $$;
