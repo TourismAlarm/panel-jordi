@@ -7,9 +7,23 @@ Cada llamada dice para quién trabaja con el campo `bot` (`antonio`, `ideas` o `
 
 - **Dirección:** `https://panel-jordi.vercel.app` (las previews de Vercel están protegidas y no responden a los bots).
 - **Clave:** cabecera `Authorization: Bearer <clave>`. Variable en Vercel: `BOTS_API_KEY_ANTONIO` (mínimo 16 caracteres). `BOTS_API_KEY_IDEAS` y `BOTS_API_KEY_GUIONISTA` son opcionales: esas claves solo pueden firmar como su bot. `BOTS_API_KEY_EDITOR` es la del Editor (el PC o Claude Code en el ordenador de Antonio): toma encargos, los entrega, entrega montajes hechos fuera de la cola (`videos/{id}/entrega`) y lee reglas. Ya está creada en Vercel.
-- **Límite:** 60 llamadas por minuto y bot. Cada llamada con clave válida queda en `bots_llamadas`. Si se rechaza, queda también el motivo.
+- **Límite:** 60 llamadas por minuto y bot (las rechazadas con `429` no cuentan). Cada llamada con clave válida queda en `bots_llamadas`. Si se rechaza, queda también el motivo.
 - **Respuestas:** `201`/`200` bien · `400` datos no válidos (`detalle` dice qué) · `401` clave mala · `403` ese bot no hace eso · `404` no existe (también una ruta que no existe: siempre JSON, nunca una página) · `409` conflicto (`error` dice cuál) · `422` lleva datos de clientes (`detalle` dice dónde) · `429` espera 60 s · `500`/`503` reintenta más tarde.
 - **Nada de borrar:** ninguna ruta borra.
+
+## `GET /api/bots/guia`
+
+Estas instrucciones, siempre al día. La lee cualquier bot con su clave.
+
+```bash
+curl "https://panel-jordi.vercel.app/api/bots/guia?seccion=publicaciones" -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"
+```
+
+- Sin nada: `version`, `normas` (cómo se trabaja) e `indice` (los títulos del contrato).
+- `?seccion=`: las partes cuyo título contiene ese texto. `404` si no hay ninguna.
+- `?todo=1`: el contrato entero en `contrato`.
+
+`version` cambia cuando cambia algo. Sale también en `GET /api/bots/arnes` como `guia_version`.
 
 ## `POST /api/bots/actividad`
 
@@ -204,6 +218,8 @@ Lo que está por revisar; con `?id=GE_012`, ese vídeo. Trae `montaje_url` (el e
 curl "https://panel-jordi.vercel.app/api/bots/videos"   -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"
 ```
 
+**Todos de una vez:** `GET /api/bots/videos?todos=1`. Es lo que hay que usar para repasar el embudo, en vez de pedirlos de uno en uno. Trae todos los vídeos, también los archivados, sin el guion: `id`, `titulo`, `estado`, `por_revisar`, `fecha_trabajo`, `sin_guion`, `tiene_guion`, `montaje_url`, `actualizado_en`, `preguntas_sin_contestar`, `respuestas_sin_recoger` y `publicaciones` (`red`, `estado`, `fecha`).
+
 ## `POST /api/bots/videos` (solo Antonio)
 
 Crea el GE de un material que Jordi ya subió a Drive sin guion (`contenido para claude/Nuevos/<carpeta>`). **No crea ninguna carpeta:** la que mandas queda como la de los brutos del vídeo. Después encarga el corte con `POST /api/bots/edicion` (en `brutos`, los archivos de esa carpeta).
@@ -311,6 +327,8 @@ Cuándo sale cada vídeo en cada red: es lo que rellena la tarjeta «Para public
 
 La tarjeta enseña lo `programado` por fecha y, al final como «Sin fecha», los vídeos aprobados que no tienen ninguna fila. Lo `publicado` no sale.
 
+**Publicar cierra el vídeo:** la primera red que apuntas como `publicado` pasa el vídeo a «Publicado» y cierra sus encargos sin tomar. Las demás redes programadas siguen saliendo en la tarjeta. Reenviar la misma publicación no cambia nada.
+
 ```bash
 curl -X POST https://panel-jordi.vercel.app/api/bots/publicaciones   -H "Authorization: Bearer $BOTS_API_KEY_ANTONIO"   -H "Content-Type: application/json"   -d '{"items":[{"video_id":"GE_033","red":"instagram","fecha":"2026-11-12T20:30:00+01:00","estado":"programado"}]}'
 ```
@@ -354,7 +372,9 @@ Lo que el panel ya sabe no se escribe: se calcula. Preguntas sin contestar o sin
 
 **Al arrancar cada turno o rutina, lee `GET /api/bots/arnes`.**
 
-**`rechazos_recientes`:** lo que el panel te ha rechazado en las últimas 24 h, agrupado: `metodo`, `ruta` (sin ids), `estado`, `por_que` (el mismo motivo que recibiste), `veces` y `ultima`. Lo más repetido va primero. **Si algo sale aquí con `veces` mayor que 1, estás mandando lo mismo mal: corrige el formato antes de volver a llamar.** Una ruta con `404` no existe: no la pruebes otra vez, mira este documento. Los `429` no salen.
+**`rechazos_recientes`:** lo que el panel te ha rechazado en las últimas 24 h, agrupado: `metodo`, `ruta` (sin ids), `estado`, `por_que` (el mismo motivo que recibiste), `veces` y `ultima`. Lo más repetido va primero. **Si algo sale aquí con `veces` mayor que 1, estás mandando lo mismo mal: corrige el formato antes de volver a llamar.** Una ruta con `404` no existe: no la pruebes otra vez, mira la guía. Un `429` repetido es que pides demasiado seguido.
+
+**`guia_version`:** la versión de estas instrucciones. Si no es la que tenías, léelas otra vez en `GET /api/bots/guia`.
 
 ### `POST /api/bots/arnes/rutinas`
 
@@ -482,7 +502,7 @@ curl -X POST https://panel-jordi.vercel.app/api/bots/hoy/resumen   -H "Authoriza
 - **`nivel`:** `urgente` · `importante` · `futuro`.
 - **Cuántas:** las que el día pida (hasta 20), no hay un número fijo. En Hoy salen todas como «Tus cosas de hoy», en tu orden, y Jordi las tacha; las de `futuro` van aparte en «Más adelante». El `resumen` queda plegado debajo.
 - **`enlace`:** opcional; una ruta del panel (`/finanzas`) o una web `https`.
-- **Se tachan solas:** si el `enlace` lleva a algo concreto, Hoy tacha la cosa en cuanto Jordi la resuelve en su página: `/elsa/videos/GE_045` (cuando ese vídeo deja de esperarle: aprobó, contestó, subió el material), `/bandeja` (cuando no queda nada sin leer) y `/documentos/{id}` (cuando deja de vencer). Con un enlace general (`/elsa`, `/salud`) o sin enlace, solo se tacha a mano: **enlaza siempre lo más concreto que puedas.**
+- **Se tachan solas:** si el `enlace` lleva a algo concreto, Hoy tacha la cosa en cuanto Jordi la resuelve en su página: `/elsa/videos/GE_045` (cuando ese vídeo deja de esperarle: aprobó, contestó, subió el material), `/bandeja` (cuando no queda nada sin leer) y `/documentos/{id}` (cuando deja de vencer). Con un enlace general (`/elsa`, `/salud`) o sin enlace, solo se tacha a mano: **enlaza siempre lo más concreto que puedas.** Si no pones enlace y el texto nombra un solo vídeo (`GE_050`), el panel lo enlaza; así solo se tachan solas las de contestar preguntas.
 - **`senales`:** opcional. Si no la mandas, se quedan las que había.
 - **Lo tachado no se pierde:** Jordi tacha cada cosa por su **clave**: el `enlace` si lo lleva; si no, el `texto` normalizado (sin mayúsculas, tildes, signos ni espacios de más). Un resumen nuevo del mismo día (el de las 7:30, el de las 15:30) no deshace lo tachado: la cosa con la misma clave sigue tachada aunque cambies el texto. Y si en los 14 días siguientes vuelves a mandar una cosa con la misma clave, sale ya hecha (`como: "a mano"`, `hecha_el`: el día en que la tachó) y Jordi no la ve como pendiente. Jordi la puede destachar en el panel. Si quieres que algo vuelva a salir pendiente, cámbiale el enlace o el texto.
 

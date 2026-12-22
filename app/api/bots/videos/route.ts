@@ -5,11 +5,35 @@ import { VideoNuevoIn } from "@/lib/bots/esquemas";
 import { guionParaBot, tacharDatos } from "@/lib/bots/limpieza";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
+// ?todos=1 — todos los vídeos en una llamada, sin guion: estado, preguntas y en qué redes ha salido. Para repasar el embudo.
+async function todos() {
+  const db = supabaseAdmin();
+  const [v, q, p] = await Promise.all([
+    db.from("videos").select("id, titulo, estado, por_revisar, fecha_trabajo, sin_guion, tiene_guion, montaje_url, actualizado_en").order("id").limit(1000),
+    db.from("preguntas").select("video_id, respondida_en").is("recogida_en", null).limit(1000),
+    db.from("publicaciones").select("video_id, red, estado, fecha").limit(1000),
+  ]);
+  for (const r of [v, q, p]) if (r.error) throw new Error(r.error.message);
+  const items = v.data!.map((x) => {
+    const suyas = q.data!.filter((y) => y.video_id === x.id);
+    return {
+      ...x,
+      titulo: x.titulo === null ? null : tacharDatos(x.titulo),
+      preguntas_sin_contestar: suyas.filter((y) => !y.respondida_en).length,
+      respuestas_sin_recoger: suyas.filter((y) => y.respondida_en).length,
+      publicaciones: p.data!.filter((y) => y.video_id === x.id).map(({ red, estado, fecha }) => ({ red, estado, fecha })),
+    };
+  });
+  return NextResponse.json({ items });
+}
+
 // GET /api/bots/videos — lo que Antonio tiene que revisar (por_revisar). Con ?id=GE_012, ese vídeo.
 // El guion sale sin cabecera y con los datos reconocibles tachados: esto se va a un servicio de fuera.
 export async function GET(request: Request) {
   return conBot(request, "videos:leer", async () => {
-    const id = new URL(request.url).searchParams.get("id");
+    const filtros = new URL(request.url).searchParams;
+    if (filtros.get("todos") === "1") return todos();
+    const id = filtros.get("id");
     if (id !== null && !/^GE_\d{3,}$/.test(id)) return NextResponse.json({ error: "id no válido" }, { status: 400 });
 
     let consulta = supabaseAdmin().from("videos").select("id, titulo, estado, por_revisar, montaje_url, guion_md, actualizado_en").order("actualizado_en", { ascending: false }).limit(50);

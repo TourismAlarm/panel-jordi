@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     rpc: (...a: unknown[]) => rpc(...a),
     from: (tabla: string) => ({
-      select: () => ({ eq: () => ({ gte: async () => ({ count: 0, error: null }) }) }),
+      select: () => ({ eq: () => ({ neq: () => ({ gte: async () => ({ count: 0, error: null }) }) }) }),
       insert: async (fila: Record<string, unknown>) => {
         if (tabla === "actividad_bots") actividad.push(fila);
         return { error: null };

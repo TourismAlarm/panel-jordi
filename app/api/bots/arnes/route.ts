@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { leerArnes } from "@/lib/arnes/leer";
 import { conBot } from "@/lib/bots/entrada";
+import { leerGuia } from "@/lib/bots/guia-archivos";
 import { agruparRechazos, type Llamada } from "@/lib/bots/rechazos";
 import { duenoId } from "@/lib/datos/dueno";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
     const completo = (e: string | null) => (e?.startsWith("/") ? `${origen}${e}` : e);
     return NextResponse.json({
       ...arnes,
+      guia_version: await leerGuia().then((g) => g.version, () => null), // si cambia: GET /api/bots/guia
       rechazos_recientes: rechazos,
       tareas: arnes.tareas.map((t) => ({ ...t, enlace: completo(t.enlace) })),
       por_agente: arnes.por_agente.map((g) => ({ ...g, pendientes: g.pendientes.map((p) => ({ ...p, enlace: completo(p.enlace) })) })),

@@ -11,6 +11,8 @@ const CABECERAS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // La guía de los bots se lee de docs/ al vuelo: hay que subir esos archivos con las rutas que la usan.
+  outputFileTracingIncludes: { "/api/bots/guia": ["./docs/bots-api.md", "./docs/prompt-antonio.md"], "/api/bots/arnes": ["./docs/bots-api.md", "./docs/prompt-antonio.md"] },
   headers() {
     return [{ source: "/:path*", headers: CABECERAS }];
   },

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Plan de mejora, fase 1: arreglar lo que falla (2026-12-22)
+- **Lo publicado sale como publicado.** Apuntar una publicación pasa el vídeo a «Publicado» y cierra sus encargos sin tomar. Migración `20261222180000_publicar_cierra_video.sql`, que corrige también los que se quedaron con el estado viejo.
+- **`GET /api/bots/videos?todos=1`**: todos los vídeos en una llamada. Los `429` salen en `rechazos_recientes`, dicen qué hacer y ya no cuentan para el límite.
+- **Hoy enlaza solo** las cosas que nombran un vídeo aunque Antonio no ponga enlace.
+- El filtro de teléfonos no confunde los nombres de archivo de la cámara.
+- **`GET /api/bots/guia`**: Antonio lee las normas y el contrato del panel. `docs/prompt-antonio.md` ya no lleva el contrato copiado.
+
 ## Fase 4 — Comodidad (2026-12-22)
 - **T4.2** · Respuestas de un toque: una pregunta que acaba en `opciones: Sí | No | Depende` sale con botones. Todas llevan además «No lo sé, sigue sin esto» (`NO_SE`). Las opciones van en el texto de la pregunta, sin columna nueva.
 - **T4.3** · «Corregir» en una respuesta ya recogida: petición `corregir` y aviso `respuesta_corregida` a Antonio. Cuando la marca `hecha`, cambia la respuesta de la ficha. `GET /api/bots/peticiones` trae la pregunta y la respuesta de ahora.

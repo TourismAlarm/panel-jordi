@@ -6,7 +6,7 @@ vi.mock("@/lib/salud/guardar-ingesta", () => ({ guardarIngesta: (d: unknown) => 
 vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     from: () => ({
-      select: () => ({ eq: () => ({ gte: async () => ({ count: 0, error: null }) }) }),
+      select: () => ({ eq: () => ({ neq: () => ({ gte: async () => ({ count: 0, error: null }) }) }) }),
       insert: async () => ({ error: null }),
     }),
   }),

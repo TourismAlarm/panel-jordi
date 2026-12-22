@@ -19,6 +19,7 @@ function consulta(tabla: string) {
     select: () => q,
     order: () => q,
     limit: () => q,
+    neq: () => q,
     gte: () => q,
     eq: (c: string, v: unknown) => (filtros.push((f) => f[c] === v), q),
     in: (c: string, v: unknown[]) => (filtros.push((f) => v.includes(f[c])), q),
