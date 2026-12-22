@@ -82,6 +82,7 @@ describe("las demás", () => {
   it("los avisos a Antonio: cuentan los fallos desde el último que llegó", () => {
     const fallosAvisos = ["2026-12-10T10:00:00Z", "2026-12-10T09:00:00Z"];
     expect(de(datos({ fallosAvisos }), "avisos").estado).toBe("caida");
+    expect(de(datos({ fallosAvisos: ["2026-11-05T10:00:00Z", "2026-11-05T09:00:00Z"] }), "avisos").estado).toBe("bien"); // de antes de apuntar los que llegan
     expect(de(datos({ fallosAvisos, filas: [fila("avisos", { ultimo_ok: "2026-12-10T09:30:00+00:00" })] }), "avisos").estado).toBe("ojo");
     expect(de(datos({ fallosAvisos, filas: [fila("avisos", { ultimo_ok: "2026-12-10T11:00:00+00:00" })] }), "avisos").estado).toBe("bien");
   });

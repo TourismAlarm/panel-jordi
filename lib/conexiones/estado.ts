@@ -27,6 +27,7 @@ export const LIMITE_ANTONIO_H = 5; // con menos hay huecos normales (se han vist
 export const LIMITE_PC_H = 2; // sube los datos cada 15 min
 const LIMITE_COLA_H = 24;
 const LIMITE_GARMIN_DIAS = 3; // lo normal es tener los datos de ayer
+const DIAS_FALLO_AVISO = 3; // hay al menos un aviso al día: un fallo más viejo ya no dice nada de cómo va ahora
 const LIMITE_BANCO_H = 48; // se lee una vez al día
 const TOPE_DIAS = 7;
 
@@ -92,7 +93,7 @@ export function evaluar(d: DatosConexiones): Conexion[] {
 
   if (d.fallosAvisos !== undefined) {
     const ok = fila.get("avisos")?.ultimo_ok ?? null;
-    const fallos = d.fallosAvisos.filter((f) => !ok || new Date(f) > new Date(ok));
+    const fallos = d.fallosAvisos.filter((f) => new Date(f).getTime() > Math.max(ok ? new Date(ok).getTime() : 0, d.ahora - DIAS_FALLO_AVISO * DIA_MS));
     const base = { id: "avisos", nombre: "Avisos a Antonio", hace: "Le dicen al momento lo que decides", ultima: ok };
     if (!d.configurado.avisos) poner({ ...base, estado: "sin_configurar", detalle: "Faltan sus claves", arreglo: ["Pon GROKBOT_WEBHOOK_URL y GROKBOT_WEBHOOK_KEY en Vercel."] });
     else if (fallos.length >= 2)
