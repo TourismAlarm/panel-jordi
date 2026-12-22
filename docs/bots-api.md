@@ -80,6 +80,10 @@ Cuando Jordi lo aprueba, el panel crea el proyecto `GE_0xx` al momento y lo apun
 
 Las `preguntas` que llevan `¿` o `?` pasan a la ficha del vídeo para que Jordi las conteste. Lo demás (un aviso de seguridad, por ejemplo) queda en «Notas para grabar».
 
+**Respuestas de un toque:** si la pregunta se contesta con pocas opciones, acábala con `opciones:` y las opciones separadas por `|` (de 2 a 6, cortas): `"¿Tienes plano desde el ático? opciones: Sí | No | Depende"`. Jordi las ve como botones y te llega como `respuesta` el texto del botón. Siempre puede escribir otra cosa.
+
+**`NO_SE`:** cualquier pregunta lleva además el botón «No lo sé, sigue sin esto», que manda `respuesta: "NO_SE"`. No es un dato ni se copia en el guion: quita ese hueco o reescribe la frase para que no lo necesite, da la respuesta por recogida y no vuelvas a preguntar lo mismo.
+
 ## `GET /api/bots/guiones?estado=cambios`
 
 `estado`: `propuesto` · `aprobado` · `cambios` · `descartado` · `sustituido`. Con `cambios`, `nota_jordi` dice qué cambiar.
